@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>AGROCHECK – Avaliação da Qualidade do Plantio Mecanizado</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--verde-escuro:#14532d;--verde:#16a34a;--verde-claro:#86efac;--fundo:#f3f4f6;--cartao:#fff;--texto:#111827;--cinza:#6b7280;--borda:#d1d5db;--amarelo:#eab308;--vermelho:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+header{background:linear-gradient(135deg,var(--verde-escuro),#166534);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:1.5rem;letter-spacing:.5px}header .sub{opacity:.92;font-size:.95rem}
+header .empresa{margin-top:8px;font-size:.8rem;line-height:1.35;opacity:.95;text-transform:uppercase}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#ecfdf5;border-bottom:1px solid var(--borda)}
+.barra select,.barra input{padding:8px;border:1px solid var(--borda);border-radius:8px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;padding:9px 12px;border:1px solid var(--borda);background:#fff;border-radius:999px;cursor:pointer;font-size:.9rem}
+nav button.ativo{background:var(--verde-escuro);color:#fff;border-color:var(--verde-escuro)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:16px}
+.cartao h2{margin:0 0 6px;color:var(--verde-escuro);font-size:1.15rem}
+.ajuda{color:var(--cinza);font-size:.9rem;margin:0 0 12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.campo label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+.campo input,.campo select,.campo textarea{width:100%;padding:10px;border:1px solid var(--borda);border-radius:9px;font-size:1rem;background:#fff}
+.campo .unidade{color:var(--cinza);font-weight:400}
+.padrao{font-size:.78rem;color:var(--cinza);margin-top:3px}
+button.acao{background:var(--verde);color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600}
+button.secundario{background:#fff;color:var(--verde-escuro);border:1px solid var(--verde-escuro);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.95rem}
+button.perigo{background:#fff;color:var(--vermelho);border:1px solid var(--vermelho);padding:8px 12px;border-radius:9px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.linha-botoes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{border:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top}
+th{background:#ecfdf5}
+.rolagem{overflow-x:auto}
+.selo{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:.8rem;color:#fff}
+.selo.otimo{background:var(--verde)}.selo.bom{background:#65a30d}.selo.regular{background:var(--amarelo);color:#422006}.selo.ruim{background:var(--vermelho)}.selo.sem{background:#9ca3af}
+.selo.rascunho{background:#f59e0b}.selo.finalizada{background:var(--verde-escuro)}
+.st-dentro{color:var(--verde);font-weight:700}.st-abaixo,.st-acima{color:var(--vermelho);font-weight:700}
+.aviso{background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+.erro{background:#fee2e2;border-color:#fca5a5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#ecfdf5;border-radius:12px;padding:14px;text-align:center}
+.kpi .valor{font-size:1.6rem;font-weight:800;color:var(--verde-escuro)}
+.kpi .rotulo{font-size:.82rem;color:var(--cinza)}
+.barra-grafico{display:grid;grid-template-columns:minmax(120px,220px) 1fr 64px;gap:8px;align-items:center;margin:7px 0;font-size:.88rem}
+.trilho{background:#e5e7eb;border-radius:999px;height:18px;overflow:hidden}
+.preenchimento{height:100%;background:var(--verde);border-radius:999px}
+.preenchimento.bom{background:#84cc16}.preenchimento.regular{background:var(--amarelo)}.preenchimento.ruim{background:var(--vermelho)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.foto{border:1px solid var(--borda);border-radius:12px;overflow:hidden}
+.foto img{width:100%;height:180px;object-fit:cover;display:block}
+.foto .corpo{padding:10px;display:grid;gap:8px}
+.foto input,.foto select{width:100%;padding:8px;border:1px solid var(--borda);border-radius:8px}
+.lista-inspecao{display:grid;gap:10px}
+.item-inspecao{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--borda);border-radius:12px;padding:12px}
+.item-inspecao.atual{border-color:var(--verde);background:#f0fdf4}
+fieldset{border:0;padding:0;margin:0}
+.oculto{display:none!important}
+#relatorio{display:none}
+footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
+@media print{
+  body{background:#fff}header,.barra,nav,main,footer{display:none!important}
+  #relatorio{display:block;color:#000;font-size:12pt}
+  #relatorio h1{font-size:18pt;color:#14532d;margin:0}
+  #relatorio h2{font-size:14pt;color:#14532d;border-bottom:2px solid #14532d;padding-bottom:4px}
+  #relatorio table{font-size:10pt}
+  .quebra{page-break-before:always}
+  .assinaturas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:60px}
+  .assinatura{border-top:1px solid #000;padding-top:6px;text-align:center}
+  #relatorio .fotos img{height:auto;max-height:260px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 AGROCHECK</h1>
+  <div class="sub">Avaliação da Qualidade do Plantio Mecanizado</div>
+  <div class="empresa">Usina Alto Alegre S/A<br>Unidade Floresta<br>Auditoria Operacional – AUDI</div>
+</header>
+
+<div class="barra">
+  <label>Perfil (controle local neste aparelho):
+    <select id="perfil">
+      <option>Administrador</option><option>Auditor</option>
+      <option>Responsável técnico</option><option>Consulta gerencial</option>
+    </select>
+  </label>
+  <span id="estado-salvo" aria-live="polite"></span>
+  <span id="estado-conexao"></span>
+</div>
+
+<nav id="menu" aria-label="Módulos"></nav>
+<main id="conteudo"></main>
+<section id="relatorio" aria-hidden="true"></section>
+<footer>AGROCHECK — os dados ficam salvos neste aparelho. Use Exportar (JSON) para backup e para passar a outro aparelho. Sem nuvem: não há sincronização automática.</footer>
+
+<script src="agrocheck-core.js"></script>
+<script>
+'use strict';
+var C = window.AgroCheckCore;
+var CHAVE = 'agrocheck-v1';
+var MAX_AMOSTRAS = 50, MAX_FOTOS = 8;
+
+function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function fmt(v,casas){ if(v===null||v===undefined||!isFinite(v)) return '—'; return Number(v).toFixed(casas==null?2:casas).replace('.',','); }
+function dataBR(iso){ if(!iso) return '—'; var p=String(iso).slice(0,10).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso; }
+function diaSemana(iso){ if(!iso) return ''; var d=new Date(iso+'T12:00:00'); return isNaN(d)?'':d.toLocaleDateString('pt-BR',{weekday:'long'}); }
+
+function amostraVazia(codigo){ return {id:uid(),codigo:codigo||'',muda:{},sulcacao:{},tolete:{},distribuicao:{}}; }
+function inspecaoVazia(numero){
+  return {id:uid(),numero:numero,status:'rascunho',criadaEm:new Date().toISOString(),atualizadaEm:new Date().toISOString(),
+    finalizadaEm:null,responsavelInspecao:'',responsavelUnidade:'',
+    identificacao:{data:hojeISO(),unidade:'Floresta',setor:'',lote:'',talhao:'',nomenclatura:'',distanciaKm:'',areaPlantada:'',areaUtil:'',
+      variedade:'',canaSoca:'',tipoPlantio:'',idadeMeses:'',colheitaTalhao:'',porteM:'',observacoes:'',gps:''},
+    amostras:[amostraVazia('A01')],fotos:[],
+    historico:[{quando:new Date().toISOString(),acao:'Inspeção criada'}]};
+}
+function estadoPadrao(){ return {versao:1,sequencia:0,perfil:'Administrador',config:{denominadorTolete:'totalAvaliado'},
+  catalogos:{variedades:[],setores:[],lotes:[],talhoes:[]},inspecoes:[],atualId:null}; }
+
+var estado;
+try{ estado = JSON.parse(localStorage.getItem(CHAVE)) || estadoPadrao(); }catch(e){ estado = estadoPadrao(); }
+if(!estado.inspecoes) estado = estadoPadrao();
+var tela = 'inspecoes'; // inspecoes | 1..8
+var amostraAtual = 0;
+var filtros = {de:'',ate:'',setor:'',lote:'',talhao:'',variedade:''};
+
+function atual(){ return estado.inspecoes.find(function(i){return i.id===estado.atualId;}) || null; }
+function somenteLeitura(){ var i=atual(); return estado.perfil==='Consulta gerencial' || (i && i.status==='finalizada'); }
+
+var salvarTimer=null;
+function salvar(aviso){
+  clearTimeout(salvarTimer);
+  salvarTimer=setTimeout(function(){
+    try{ localStorage.setItem(CHAVE,JSON.stringify(estado));
+      document.getElementById('estado-salvo').textContent='💾 Salvo neste aparelho às '+new Date().toLocaleTimeString('pt-BR');
+    }catch(e){
+      document.getElementById('estado-salvo').textContent='⚠️ Não foi possível salvar (memória do aparelho cheia?). Exporte o JSON agora.';
+      alert('Não foi possível salvar no aparelho (memória cheia, provavelmente por fotos). Exporte o JSON de backup e exclua fotos/inspeções antigas.');
+    }
+  }, aviso?0:250);
+}
+function tocar(inspecao){ if(inspecao) inspecao.atualizadaEm=new Date().toISOString(); salvar(); }
+function registrar(inspecao,acao){ inspecao.historico=inspecao.historico||[]; inspecao.historico.push({quando:new Date().toISOString(),acao:acao}); }
+
+var TELAS=[['inspecoes','📋 Inspeções'],['1','1. Identificação'],['2','2. Muda (TCPM)'],['3','3. Sulcação e Cobrição'],
+ ['4','4. Tolete'],['5','5. Distribuição'],['6','6. Amostras'],['7','7. Fotos'],['8','8. Dashboard e Relatórios']];
+function renderMenu(){
+  document.getElementById('menu').innerHTML=TELAS.map(function(t){
+    return '<button data-tela="'+t[0]+'" class="'+(tela===t[0]?'ativo':'')+'">'+t[1]+'</button>';
+  }).join('');
+  document.querySelectorAll('#menu button').forEach(function(b){ b.onclick=function(){ tela=b.dataset.tela; render(); window.scrollTo(0,0); }; });
+}
+function seloClassificacao(cl){ return cl?'<span class="selo '+cl.classe+'">'+cl.rotulo+'</span>':'<span class="selo sem">SEM DADOS</span>'; }
+
+function campoHTML(prefixo,campo,valor,extra){
+  var id=prefixo+'-'+campo.chave;
+  var rotulo=esc(campo.rotulo)+(campo.unidade?' <span class="unidade">('+esc(campo.unidade)+')</span>':'');
+  var controle;
+  if(campo.tipo==='select'){
+    controle='<select id="'+id+'" data-campo="'+campo.chave+'"><option value=""></option>'+campo.opcoes.map(function(o){
+      return '<option '+(valor===o?'selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';
+  }else if(campo.tipo==='textarea'){
+    controle='<textarea id="'+id+'" data-campo="'+campo.chave+'" rows="3">'+esc(valor||'')+'</textarea>';
+  }else{
+    var tipo=campo.tipo||'text';
+    controle='<input id="'+id+'" data-campo="'+campo.chave+'" type="'+tipo+'" value="'+esc(valor==null?'':valor)+'" '+
+      (tipo==='number'?'inputmode="decimal" step="any" min="0" ':'')+(campo.lista?'list="lista-'+campo.lista+'" ':'')+(extra||'')+'>';
+  }
+  return '<div class="campo"><label for="'+id+'">'+rotulo+'</label>'+controle+
+    (campo.padrao?'<div class="padrao">Padrão: '+esc(campo.padrao)+'</div>':'')+'</div>';
+}
+function ligarCampos(container,objeto,aoMudar){
+  container.querySelectorAll('[data-campo]').forEach(function(el){
+    el.addEventListener('input',function(){ objeto[el.dataset.campo]=el.value; aoMudar&&aoMudar(el); });
+    el.addEventListener('change',function(){ objeto[el.dataset.campo]=el.value; aoMudar&&aoMudar(el); });
+  });
+}
+function listasCatalogo(){
+  return Object.keys(estado.catalogos).map(function(k){
+    return '<datalist id="lista-'+k+'">'+estado.catalogos[k].map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>';
+  }).join('');
+}
+function guardarCatalogo(catalogo,valor){
+  valor=String(valor||'').trim(); if(!valor) return;
+  if(!estado.catalogos[catalogo].includes(valor)){ estado.catalogos[catalogo].push(valor); estado.catalogos[catalogo].sort(); }
+}
+
+/* ---------- Tela: lista de inspeções ---------- */
+function renderInspecoes(el){
+  var itens=estado.inspecoes.slice().sort(function(a,b){return String(b.atualizadaEm).localeCompare(String(a.atualizadaEm));});
+  el.innerHTML='<div class="cartao"><h2>Inspeções</h2>'+
+    '<p class="ajuda">Crie uma inspeção e preencha os módulos 1 a 8. Tudo salva automaticamente neste aparelho e pode ser retomado depois, mesmo sem internet.</p>'+
+    '<div class="linha-botoes"><button class="acao" id="nova">➕ Nova inspeção</button>'+
+    '<button class="secundario" id="exportar">⬇️ Exportar backup (JSON)</button>'+
+    '<label class="secundario" style="display:inline-block">⬆️ Importar backup (JSON)<input type="file" id="importar" accept="application/json,.json" class="oculto"></label></div>'+
+    (itens.length?'<div class="lista-inspecao">'+itens.map(function(i){
+      var r=C.resumoInspecao(i,estado.config), id=i.identificacao||{};
+      return '<div class="item-inspecao '+(i.id===estado.atualId?'atual':'')+'"><div><strong>'+esc(i.numero)+'</strong> '+
+        '<span class="selo '+i.status+'">'+(i.status==='finalizada'?'FINALIZADA':'RASCUNHO')+'</span> '+seloClassificacao(r.classificacaoGeral)+
+        '<div class="ajuda" style="margin:4px 0 0">'+dataBR(id.data)+' • Setor '+esc(id.setor||'—')+' • Lote '+esc(id.lote||'—')+
+        ' • Talhão '+esc(id.talhao||'—')+' • '+esc(id.variedade||'variedade não informada')+' • '+(i.amostras||[]).length+' amostra(s), '+(i.fotos||[]).length+' foto(s)</div></div>'+
+        '<div class="linha-botoes" style="margin:0"><button class="acao" data-abrir="'+i.id+'">Abrir</button>'+
+        '<button class="perigo" data-excluir="'+i.id+'">Excluir</button></div></div>';
+    }).join('')+'</div>':'<p>Nenhuma inspeção ainda. Toque em <strong>Nova inspeção</strong> para começar.</p>')+
+    '</div>'+
+    '<div class="cartao"><h2>Configuração (Administrador)</h2>'+
+    '<p class="ajuda">Denominador dos percentuais de qualidade do tolete (gemas viáveis e danos). O formulário não define esse denominador, por isso ele é configurável aqui — o aplicativo não presume.</p>'+
+    '<div class="campo"><label>Denominador do tolete</label><select id="cfg-denominador" '+(estado.perfil==='Administrador'?'':'disabled')+'>'+
+    '<option value="totalAvaliado" '+(estado.config.denominadorTolete==='totalAvaliado'?'selected':'')+'>Campo “Total avaliado” de cada amostra</option>'+
+    '<option value="numGemas" '+(estado.config.denominadorTolete==='numGemas'?'selected':'')+'>Número de gemas do tolete</option></select></div>'+
+    (estado.perfil==='Administrador'?'':'<p class="ajuda">Somente o perfil Administrador altera esta configuração (controle local, neste aparelho).</p>')+
+    '</div>';
+  document.getElementById('nova').onclick=function(){
+    estado.sequencia=(estado.sequencia||0)+1;
+    var numero='AG-'+new Date().getFullYear()+'-'+String(estado.sequencia).padStart(4,'0');
+    var i=inspecaoVazia(numero); estado.inspecoes.push(i); estado.atualId=i.id; amostraAtual=0; tela='1'; salvar(true); render();
+  };
+  document.getElementById('exportar').onclick=exportarJSON;
+  document.getElementById('importar').onchange=importarJSON;
+  var cfg=document.getElementById('cfg-denominador');
+  if(cfg) cfg.onchange=function(){ estado.config.denominadorTolete=cfg.value; salvar(true); render(); };
+  el.querySelectorAll('[data-abrir]').forEach(function(b){ b.onclick=function(){ estado.atualId=b.dataset.abrir; amostraAtual=0; tela='1'; salvar(true); render(); }; });
+  el.querySelectorAll('[data-excluir]').forEach(function(b){ b.onclick=function(){
+    var i=estado.inspecoes.find(function(x){return x.id===b.dataset.excluir;});
+    if(!confirm('Excluir a inspeção '+i.numero+' deste aparelho? Essa ação não tem desfazer. Exporte o backup antes se precisar guardar.')) return;
+    estado.inspecoes=estado.inspecoes.filter(function(x){return x.id!==i.id;});
+    if(estado.atualId===i.id) estado.atualId=estado.inspecoes.length?estado.inspecoes[0].id:null;
+    salvar(true); render();
+  };});
+}
+function exportarJSON(){
+  var blob=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='agrocheck-backup-'+hojeISO()+'.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function importarJSON(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  f.text().then(function(txt){
+    var dados=JSON.parse(txt);
+    if(!dados || !Array.isArray(dados.inspecoes)) throw new Error('formato');
+    var novas=0,atualizadas=0;
+    dados.inspecoes.forEach(function(imp){
+      var existente=estado.inspecoes.find(function(x){return x.id===imp.id;});
+      if(!existente){ estado.inspecoes.push(imp); novas++; }
+      else if(String(imp.atualizadaEm)>String(existente.atualizadaEm)){
+        estado.inspecoes[estado.inspecoes.indexOf(existente)]=imp; atualizadas++;
+      }
+    });
+    Object.keys(estado.catalogos).forEach(function(k){
+      ((dados.catalogos||{})[k]||[]).forEach(function(v){ guardarCatalogo(k,v); });
+    });
+    salvar(true); render();
+    alert('Importação concluída: '+novas+' inspeção(ões) nova(s), '+atualizadas+' atualizada(s). Inspeções iguais ou mais antigas foram mantidas como estavam (sem duplicar).');
+  }).catch(function(){ alert('Arquivo inválido: não é um backup JSON do AGROCHECK.'); });
+  ev.target.value='';
+}
+
+/* ---------- Módulo 1: Identificação ---------- */
+var CAMPOS_IDENT=[
+ {chave:'data',rotulo:'Data',tipo:'date'},
+ {chave:'unidade',rotulo:'Unidade'},
+ {chave:'setor',rotulo:'Setor',lista:'setores'},
+ {chave:'lote',rotulo:'Lote',lista:'lotes'},
+ {chave:'talhao',rotulo:'Talhão',lista:'talhoes'},
+ {chave:'nomenclatura',rotulo:'Nomenclatura'},
+ {chave:'distanciaKm',rotulo:'Distância',unidade:'km',tipo:'number'},
+ {chave:'areaPlantada',rotulo:'Área plantada',unidade:'ha',tipo:'number'},
+ {chave:'areaUtil',rotulo:'Área útil',unidade:'ha',tipo:'number'},
+ {chave:'variedade',rotulo:'Variedade',lista:'variedades'},
+ {chave:'canaSoca',rotulo:'Cana-soca',tipo:'select',opcoes:['Cana-planta','1ª soca','2ª soca','3ª soca','4ª soca','5ª soca ou mais']},
+ {chave:'tipoPlantio',rotulo:'Tipo de plantio',tipo:'select',opcoes:['Mecanizado','Manual','Semi-mecanizado']},
+ {chave:'idadeMeses',rotulo:'Idade da cana',unidade:'meses',tipo:'number'},
+ {chave:'colheitaTalhao',rotulo:'Colheita no talhão',tipo:'select',opcoes:['Mecanizada','Manual','Não se aplica']},
+ {chave:'porteM',rotulo:'Porte da cana',unidade:'m',tipo:'number'},
+ {chave:'observacoes',rotulo:'Observações gerais',tipo:'textarea'}
+];
+function cabecalhoInspecao(i){
+  return '<div class="aviso'+(i.status==='finalizada'?'':' oculto')+'">🔒 Inspeção <strong>finalizada</strong> em '+
+    (i.finalizadaEm?new Date(i.finalizadaEm).toLocaleString('pt-BR'):'')+'. Para alterar, reabra explicitamente no módulo 8 (fica registrado no histórico).</div>'+
+    (estado.perfil==='Consulta gerencial'?'<div class="aviso">👁️ Perfil Consulta gerencial: somente leitura (controle local neste aparelho).</div>':'');
+}
+function renderIdentificacao(el,i){
+  var id=i.identificacao;
+  el.innerHTML='<div class="cartao"><h2>1. Identificação da Inspeção — '+esc(i.numero)+'</h2>'+cabecalhoInspecao(i)+
+   '<p class="ajuda">Dia da semana: <strong id="dia-semana">'+esc(diaSemana(id.data))+'</strong>. Setores, lotes, talhões e variedades digitados ficam guardados para reutilizar.</p>'+
+   '<fieldset '+(somenteLeitura()?'disabled':'')+'><div class="grade">'+
+   CAMPOS_IDENT.map(function(c){return campoHTML('ident',c,id[c.chave]);}).join('')+'</div>'+
+   '<div class="linha-botoes"><button class="secundario" id="gps">📍 Registrar GPS</button><span id="gps-valor">'+esc(id.gps||'GPS não registrado')+'</span></div>'+
+   '</fieldset>'+listasCatalogo()+'</div>';
+  ligarCampos(el,id,function(campo){
+    if(campo.dataset.campo==='data') document.getElementById('dia-semana').textContent=diaSemana(id.data);
+    guardarCatalogo('setores',id.setor); guardarCatalogo('lotes',id.lote);
+    guardarCatalogo('talhoes',id.talhao); guardarCatalogo('variedades',id.variedade);
+    tocar(i);
+  });
+  var b=document.getElementById('gps');
+  if(b) b.onclick=function(){ pegarGPS(function(txt){ id.gps=txt; document.getElementById('gps-valor').textContent=txt; tocar(i); }); };
+}
+function pegarGPS(cb){
+  if(!navigator.geolocation){ alert('Este aparelho/navegador não oferece GPS.'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    cb(p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6)+' (±'+Math.round(p.coords.accuracy)+' m)');
+  },function(){ alert('GPS não autorizado ou indisponível. Nada foi registrado.'); },{enableHighAccuracy:true,timeout:15000});
+}
+
+/* ---------- Módulos 2 a 5: por amostra ---------- */
+var SECOES={
+ '2':{chave:'muda',titulo:'2. Procedência e Qualidade da Muda (TCPM)',campos:[
+   {chave:'altura',rotulo:'Altura',unidade:'cm',tipo:'number'},
+   {chave:'diametro',rotulo:'Diâmetro dos colmos',unidade:'mm',tipo:'number',padrao:'16 a 32 mm'},
+   {chave:'totalGemas',rotulo:'Total de gemas avaliadas',unidade:'gemas',tipo:'number'},
+   {chave:'viaveis',rotulo:'Gemas viáveis',unidade:'gemas',tipo:'number',padrao:'mín. 80% do total'},
+   {chave:'brocadas',rotulo:'Gemas brocadas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
+   {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
+   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}]},
+ '3':{chave:'sulcacao',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',campos:[
+   {chave:'profundidade',rotulo:'Profundidade da sulcação',unidade:'cm',tipo:'number',padrao:'15 a 25 cm'},
+   {chave:'cobricao',rotulo:'Camada de solo sobre a cana',unidade:'cm',tipo:'number',padrao:'5 a 12 cm'},
+   {chave:'paralelismo',rotulo:'Paralelismo',unidade:'m',tipo:'number',padrao:'1,50 a 1,70 m'},
+   {chave:'projeto',rotulo:'Projeto de sulcação',tipo:'select',opcoes:['Sim','Não']},
+   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}]},
+ '4':{chave:'tolete',titulo:'4. Qualidade do Tolete (TCPL)',campos:[
+   {chave:'comprimento',rotulo:'Comprimento do tolete',unidade:'cm',tipo:'number',padrao:'30 a 45 cm'},
+   {chave:'numGemas',rotulo:'Número de gemas',unidade:'gemas',tipo:'number',padrao:'2 a 4 gemas'},
+   {chave:'totalAvaliado',rotulo:'Total avaliado (denominador dos %)',unidade:'unidades',tipo:'number',padrao:'configurável pelo Administrador'},
+   {chave:'viaveis',rotulo:'Gemas viáveis',unidade:'quantidade',tipo:'number',padrao:'mín. 80%'},
+   {chave:'danosArranquio',rotulo:'Danos por arranquio',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
+   {chave:'danosRachadura',rotulo:'Danos por rachadura',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
+   {chave:'danosBroca',rotulo:'Danos por broca',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
+   {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
+   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}]},
+ '5':{chave:'distribuicao',titulo:'5. Distribuição do Tolete (TCPL)',campos:[
+   {chave:'totalGemasMetro',rotulo:'Total de gemas por metro',unidade:'gemas/m',tipo:'number'},
+   {chave:'viaveisMetro',rotulo:'Gemas viáveis por metro linear',unidade:'gemas/m',tipo:'number',padrao:'10 a 30 gemas/m'},
+   {chave:'inviaveisMetro',rotulo:'Gemas inviáveis por metro',unidade:'gemas/m',tipo:'number'},
+   {chave:'pesoKgMetro',rotulo:'Peso da cana por metro linear',unidade:'kg/m/L',tipo:'number',padrao:'1,2 a 3,0 kg/m/L (unidade pendente de validação)'},
+   {chave:'tonHa',rotulo:'Cana plantada',unidade:'t/ha',tipo:'number',padrao:'10 a 25 t/ha'},
+   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}]}
+};
+function seletorAmostra(i){
+  return '<div class="linha-botoes"><label>Amostra: <select id="sel-amostra">'+
+   i.amostras.map(function(a,idx){return '<option value="'+idx+'" '+(idx===amostraAtual?'selected':'')+'>'+esc(a.codigo||('Amostra '+(idx+1)))+'</option>';}).join('')+
+   '</select></label><span class="ajuda" style="margin:0">'+i.amostras.length+' de '+MAX_AMOSTRAS+' amostras • preenchimento parcial é permitido</span></div>';
+}
+function resultadoAmostraHTML(i,amostra,chaveSecao){
+  var inds=C.INDICADORES.filter(function(ind){return ind.modulo===chaveSecao;});
+  var linhas=inds.map(function(ind){
+    var v=ind.valor(amostra,estado.config), s=C.statusValor(v,ind.min,ind.max);
+    return '<tr><td>'+esc(ind.nome)+'</td><td>'+esc(C.padraoTexto(ind))+'</td><td>'+(v===null?'—':fmt(v)+' '+esc(ind.unidade))+'</td>'+
+      '<td>'+(s?'<span class="st-'+s+'">'+(s==='dentro'?'✔ Dentro':s==='abaixo'?'⬇ Abaixo':'⬆ Acima')+'</span>':'<span class="ajuda">sem dado</span>')+'</td></tr>';
+  }).join('');
+  return '<h3>Resultado desta amostra</h3><div class="rolagem"><table><tr><th>Indicador</th><th>Padrão</th><th>Valor</th><th>Situação</th></tr>'+linhas+'</table></div>';
+}
+function renderSecao(el,i,telaAtual){
+  var sec=SECOES[telaAtual];
+  if(amostraAtual>=i.amostras.length) amostraAtual=Math.max(0,i.amostras.length-1);
+  var amostra=i.amostras[amostraAtual];
+  el.innerHTML='<div class="cartao"><h2>'+sec.titulo+'</h2>'+cabecalhoInspecao(i)+seletorAmostra(i)+
+   '<fieldset '+(somenteLeitura()?'disabled':'')+'><div class="grade">'+
+   campoHTML('amostra',{chave:'codigo',rotulo:'Código da amostra'},amostra.codigo)+
+   sec.campos.map(function(c){return campoHTML(sec.chave,c,amostra[sec.chave][c.chave]);}).join('')+
+   '</div></fieldset><div id="resultado-amostra">'+resultadoAmostraHTML(i,amostra,sec.chave)+'</div></div>';
+  document.getElementById('sel-amostra').onchange=function(e){ amostraAtual=Number(e.target.value); render(); };
+  var codigoEl=el.querySelector('#amostra-codigo');
+  codigoEl.addEventListener('input',function(){ amostra.codigo=codigoEl.value; tocar(i); });
+  ligarCampos(el,amostra[sec.chave],function(){
+    tocar(i);
+    document.getElementById('resultado-amostra').innerHTML=resultadoAmostraHTML(i,amostra,sec.chave);
+  });
+}
+
+/* ---------- Módulo 6: Amostras ---------- */
+function tabelaEstatisticas(i){
+  var r=C.resumoInspecao(i,estado.config);
+  var linhas=r.porIndicador.map(function(s){
+    var ind=C.INDICADORES.find(function(x){return x.id===s.id;});
+    return '<tr><td>'+esc(C.MODULOS[s.modulo])+'</td><td>'+esc(s.nome)+'</td><td>'+esc(C.padraoTexto(ind))+'</td><td>'+s.n+'</td>'+
+     '<td>'+fmt(s.media)+'</td><td>'+fmt(s.menor)+'</td><td>'+fmt(s.maior)+'</td><td>'+s.dentro+'</td><td>'+s.abaixo+'</td><td>'+s.acima+'</td>'+
+     '<td>'+(s.conformidade===null?'—':fmt(s.conformidade,1)+'%')+'</td></tr>';
+  }).join('');
+  return '<div class="rolagem"><table><tr><th>Módulo</th><th>Indicador</th><th>Padrão</th><th>n</th><th>Média</th><th>Menor</th><th>Maior</th>'+
+   '<th>Dentro</th><th>Abaixo</th><th>Acima</th><th>Conformidade</th></tr>'+linhas+'</table></div>'+
+   '<p class="ajuda">Indicador sem nenhum dado não entra na média nem é classificado.</p>';
+}
+function renderAmostras(el,i){
+  var leitura=somenteLeitura();
+  el.innerHTML='<div class="cartao"><h2>6. Dados das Amostras</h2>'+cabecalhoInspecao(i)+
+   '<p class="ajuda">Até '+MAX_AMOSTRAS+' amostras por inspeção. Cada amostra guarda os módulos 2 a 5. Salvamento automático.</p>'+
+   '<div class="linha-botoes"><button class="acao" id="add-amostra" '+(leitura||i.amostras.length>=MAX_AMOSTRAS?'disabled':'')+'>➕ Adicionar amostra</button></div>'+
+   '<div class="rolagem"><table><tr><th>Código</th><th>Muda: diâm. (mm)</th><th>Sulcação: prof. (cm)</th><th>Tolete: compr. (cm)</th><th>Distrib.: gemas viáveis/m</th><th>Ações</th></tr>'+
+   i.amostras.map(function(a,idx){
+     return '<tr><td><strong>'+esc(a.codigo||('Amostra '+(idx+1)))+'</strong></td><td>'+esc(a.muda.diametro||'—')+'</td><td>'+esc(a.sulcacao.profundidade||'—')+
+      '</td><td>'+esc(a.tolete.comprimento||'—')+'</td><td>'+esc(a.distribuicao.viaveisMetro||'—')+'</td>'+
+      '<td><button class="secundario" data-editar="'+idx+'">Editar</button> '+
+      '<button class="secundario" data-duplicar="'+idx+'" '+(leitura||i.amostras.length>=MAX_AMOSTRAS?'disabled':'')+'>Duplicar</button> '+
+      '<button class="perigo" data-excluir="'+idx+'" '+(leitura?'disabled':'')+'>Excluir</button></td></tr>';
+   }).join('')+'</table></div></div>'+
+   '<div class="cartao"><h2>Médias e conformidade por indicador</h2>'+tabelaEstatisticas(i)+'</div>';
+  var add=document.getElementById('add-amostra');
+  if(add) add.onclick=function(){
+    i.amostras.push(amostraVazia('A'+String(i.amostras.length+1).padStart(2,'0')));
+    amostraAtual=i.amostras.length-1; tocar(i); render();
+  };
+  el.querySelectorAll('[data-editar]').forEach(function(b){ b.onclick=function(){ amostraAtual=Number(b.dataset.editar); tela='2'; render(); }; });
+  el.querySelectorAll('[data-duplicar]').forEach(function(b){ b.onclick=function(){
+    var copia=JSON.parse(JSON.stringify(i.amostras[Number(b.dataset.duplicar)]));
+    copia.id=uid(); copia.codigo=(copia.codigo||'Amostra')+' (cópia)';
+    i.amostras.push(copia); tocar(i); render();
+  };});
+  el.querySelectorAll('[data-excluir]').forEach(function(b){ b.onclick=function(){
+    var a=i.amostras[Number(b.dataset.excluir)];
+    if(!confirm('Excluir a amostra '+(a.codigo||'')+' desta inspeção?')) return;
+    i.amostras.splice(Number(b.dataset.excluir),1); tocar(i); render();
+  };});
+}
+
+/* ---------- Módulo 7: Fotos ---------- */
+function reduzirFoto(arquivo,cb){
+  var img=new Image(), url=URL.createObjectURL(arquivo);
+  img.onload=function(){
+    var max=1280, escala=Math.min(1,max/Math.max(img.width,img.height));
+    var cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*escala); cv.height=Math.round(img.height*escala);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);
+    cb(cv.toDataURL('image/jpeg',0.8));
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); alert('Não foi possível ler esta imagem.'); };
+  img.src=url;
+}
+function renderFotos(el,i){
+  var leitura=somenteLeitura();
+  el.innerHTML='<div class="cartao"><h2>7. Registro Fotográfico</h2>'+cabecalhoInspecao(i)+
+   '<p class="ajuda">Até '+MAX_FOTOS+' fotografias por inspeção ('+i.fotos.length+' agora). Câmera ou galeria; legenda, módulo e amostra em cada foto. As fotos entram no relatório.</p>'+
+   '<div class="linha-botoes"><label class="acao" style="display:inline-block;cursor:pointer">📷 Tirar foto<input type="file" id="foto-camera" accept="image/*" capture="environment" class="oculto" '+(leitura||i.fotos.length>=MAX_FOTOS?'disabled':'')+'></label>'+
+   '<label class="secundario" style="display:inline-block;cursor:pointer">🖼️ Da galeria<input type="file" id="foto-galeria" accept="image/*" multiple class="oculto" '+(leitura||i.fotos.length>=MAX_FOTOS?'disabled':'')+'></label></div>'+
+   '<div class="fotos">'+i.fotos.map(function(f,idx){
+     return '<div class="foto"><img src="'+f.dados+'" alt="Foto '+(idx+1)+'"><div class="corpo">'+
+      '<input data-foto="'+idx+'" data-campo-foto="legenda" placeholder="Legenda" value="'+esc(f.legenda||'')+'" '+(leitura?'disabled':'')+'>'+
+      '<select data-foto="'+idx+'" data-campo-foto="modulo" '+(leitura?'disabled':'')+'><option value="">Módulo…</option>'+
+      ['1. Identificação','2. Muda (TCPM)','3. Sulcação e Cobrição','4. Tolete','5. Distribuição','6. Amostras','Geral'].map(function(m){
+        return '<option '+(f.modulo===m?'selected':'')+'>'+m+'</option>';}).join('')+'</select>'+
+      '<select data-foto="'+idx+'" data-campo-foto="amostra" '+(leitura?'disabled':'')+'><option value="">Amostra…</option>'+
+      i.amostras.map(function(a){return '<option '+(f.amostra===a.codigo?'selected':'')+'>'+esc(a.codigo)+'</option>';}).join('')+'</select>'+
+      '<div class="ajuda" style="margin:0">Talhão '+esc(f.talhao||i.identificacao.talhao||'—')+' • '+dataBR(f.data)+' '+(f.gps?'• 📍 '+esc(f.gps):'')+'</div>'+
+      '<div class="linha-botoes" style="margin:0"><button class="secundario" data-gps-foto="'+idx+'" '+(leitura?'disabled':'')+'>📍 GPS</button>'+
+      '<button class="perigo" data-excluir-foto="'+idx+'" '+(leitura?'disabled':'')+'>Excluir</button></div></div></div>';
+   }).join('')+'</div></div>';
+  function receber(ev){
+    var arquivos=Array.from(ev.target.files||[]);
+    var vagas=MAX_FOTOS-i.fotos.length;
+    if(arquivos.length>vagas) alert('Só cabem mais '+vagas+' foto(s) nesta inspeção (máximo '+MAX_FOTOS+'). As demais foram ignoradas.');
+    arquivos.slice(0,vagas).forEach(function(arq){
+      reduzirFoto(arq,function(dados){
+        i.fotos.push({id:uid(),dados:dados,legenda:'',modulo:'',amostra:'',talhao:i.identificacao.talhao||'',data:hojeISO(),gps:''});
+        tocar(i); render();
+      });
+    });
+    ev.target.value='';
+  }
+  document.getElementById('foto-camera').onchange=receber;
+  document.getElementById('foto-galeria').onchange=receber;
+  el.querySelectorAll('[data-campo-foto]').forEach(function(campo){
+    campo.addEventListener('input',function(){ i.fotos[Number(campo.dataset.foto)][campo.dataset.campoFoto]=campo.value; tocar(i); });
+    campo.addEventListener('change',function(){ i.fotos[Number(campo.dataset.foto)][campo.dataset.campoFoto]=campo.value; tocar(i); });
+  });
+  el.querySelectorAll('[data-excluir-foto]').forEach(function(b){ b.onclick=function(){
+    if(!confirm('Excluir esta fotografia da inspeção?')) return;
+    i.fotos.splice(Number(b.dataset.excluirFoto),1); tocar(i); render();
+  };});
+  el.querySelectorAll('[data-gps-foto]').forEach(function(b){ b.onclick=function(){
+    pegarGPS(function(txt){ i.fotos[Number(b.dataset.gpsFoto)].gps=txt; tocar(i); render(); });
+  };});
+}
+
+/* ---------- Módulo 8: Dashboard e Relatórios ---------- */
+function barraHTML(rotulo,conf){
+  var cl=C.classificar(conf);
+  return '<div class="barra-grafico"><span>'+esc(rotulo)+'</span><div class="trilho"><div class="preenchimento '+(cl?cl.classe:'')+
+   '" style="width:'+(conf===null?0:Math.max(0,Math.min(100,conf)))+'%"></div></div><strong>'+(conf===null?'sem dados':fmt(conf,1)+'%')+'</strong></div>';
+}
+function filtradas(){
+  return estado.inspecoes.filter(function(i){
+    var id=i.identificacao||{};
+    if(filtros.de && String(id.data)<filtros.de) return false;
+    if(filtros.ate && String(id.data)>filtros.ate) return false;
+    if(filtros.setor && id.setor!==filtros.setor) return false;
+    if(filtros.lote && id.lote!==filtros.lote) return false;
+    if(filtros.talhao && id.talhao!==filtros.talhao) return false;
+    if(filtros.variedade && id.variedade!==filtros.variedade) return false;
+    return true;
+  });
+}
+function mediaConformidade(lista){
+  var vals=lista.map(function(i){return C.resumoInspecao(i,estado.config).conformidadeGeral;})
+    .filter(function(v){return v!==null;});
+  return vals.length?vals.reduce(function(s,v){return s+v;},0)/vals.length:null;
+}
+function agrupar(lista,campo){
+  var grupos={};
+  lista.forEach(function(i){ var k=(i.identificacao||{})[campo]||'(não informado)'; (grupos[k]=grupos[k]||[]).push(i); });
+  return Object.keys(grupos).sort().map(function(k){ return {rotulo:k,conf:mediaConformidade(grupos[k])}; });
+}
+function renderDashboard(el,i){
+  var lista=filtradas();
+  var talhoes=new Set(lista.map(function(x){return (x.identificacao||{}).talhao;}).filter(Boolean));
+  var area=lista.reduce(function(s,x){return s+(C.num((x.identificacao||{}).areaPlantada)||0);},0);
+  var media=mediaConformidade(lista);
+  var naoConf=lista.reduce(function(s,x){return s+C.resumoInspecao(x,estado.config).naoConformidades;},0);
+  var r=C.resumoInspecao(i,estado.config);
+  function opcoesFiltro(campo,atualValor){
+    var vals=Array.from(new Set(estado.inspecoes.map(function(x){return (x.identificacao||{})[campo];}).filter(Boolean))).sort();
+    return '<option value="">Todos</option>'+vals.map(function(v){return '<option '+(v===atualValor?'selected':'')+'>'+esc(v)+'</option>';}).join('');
+  }
+  el.innerHTML=
+   '<div class="cartao"><h2>8. Dashboard</h2>'+cabecalhoInspecao(i)+
+   '<div class="grade">'+
+   '<div class="campo"><label>Data inicial</label><input type="date" id="f-de" value="'+filtros.de+'"></div>'+
+   '<div class="campo"><label>Data final</label><input type="date" id="f-ate" value="'+filtros.ate+'"></div>'+
+   '<div class="campo"><label>Setor</label><select id="f-setor">'+opcoesFiltro('setor',filtros.setor)+'</select></div>'+
+   '<div class="campo"><label>Lote</label><select id="f-lote">'+opcoesFiltro('lote',filtros.lote)+'</select></div>'+
+   '<div class="campo"><label>Talhão</label><select id="f-talhao">'+opcoesFiltro('talhao',filtros.talhao)+'</select></div>'+
+   '<div class="campo"><label>Variedade</label><select id="f-variedade">'+opcoesFiltro('variedade',filtros.variedade)+'</select></div></div>'+
+   '<div class="kpis" style="margin-top:14px">'+
+   '<div class="kpi"><div class="valor">'+lista.length+'</div><div class="rotulo">Inspeções (filtro)</div></div>'+
+   '<div class="kpi"><div class="valor">'+talhoes.size+'</div><div class="rotulo">Talhões avaliados</div></div>'+
+   '<div class="kpi"><div class="valor">'+fmt(area,1)+' ha</div><div class="rotulo">Área avaliada (plantada)</div></div>'+
+   '<div class="kpi"><div class="valor">'+(media===null?'—':fmt(media,1)+'%')+'</div><div class="rotulo">Conformidade média</div>'+seloClassificacao(C.classificar(media))+'</div>'+
+   '<div class="kpi"><div class="valor">'+naoConf+'</div><div class="rotulo">Não conformidades</div></div></div></div>'+
+
+   '<div class="cartao"><h2>Inspeção atual — '+esc(i.numero)+' '+seloClassificacao(r.classificacaoGeral)+'</h2>'+
+   '<p class="ajuda">Conformidade geral: <strong>'+(r.conformidadeGeral===null?'sem dados':fmt(r.conformidadeGeral,1)+'%')+
+   '</strong> (média dos indicadores, pesos iguais) • '+r.totalAmostras+' amostra(s) • '+r.naoConformidades+' não conformidade(s)</p>'+
+   Object.keys(C.MODULOS).map(function(m){ return barraHTML(C.MODULOS[m],r.porModulo[m].conformidade); }).join('')+'</div>'+
+
+   '<div class="cartao"><h2>Comparativo entre talhões</h2>'+
+   (agrupar(lista,'talhao').map(function(g){return barraHTML('Talhão '+g.rotulo,g.conf);}).join('')||'<p class="ajuda">Sem inspeções no filtro.</p>')+
+   '<h2 style="margin-top:16px">Comparativo entre setores</h2>'+
+   (agrupar(lista,'setor').map(function(g){return barraHTML('Setor '+g.rotulo,g.conf);}).join('')||'<p class="ajuda">Sem inspeções no filtro.</p>')+
+   '<h2 style="margin-top:16px">Evolução das avaliações</h2><canvas id="grafico-evolucao" width="900" height="260" style="width:100%;height:auto"></canvas></div>'+
+
+   '<div class="cartao"><h2>Relatório e finalização</h2>'+
+   '<div class="grade"><div class="campo"><label>Responsável pela inspeção</label><input id="resp-inspecao" value="'+esc(i.responsavelInspecao||'')+'" '+(somenteLeitura()?'disabled':'')+'></div>'+
+   '<div class="campo"><label>Responsável pela unidade</label><input id="resp-unidade" value="'+esc(i.responsavelUnidade||'')+'" '+(somenteLeitura()?'disabled':'')+'></div></div>'+
+   '<div class="linha-botoes"><button class="acao" id="imprimir">🖨️ Relatório / PDF (imprimir)</button>'+
+   '<button class="secundario" id="compartilhar">📤 Compartilhar resumo</button>'+
+   (i.status==='finalizada'
+     ? '<button class="secundario" id="reabrir">🔓 Reabrir inspeção (registrado)</button>'
+     : '<button class="secundario" id="finalizar" '+(estado.perfil==='Consulta gerencial'?'disabled':'')+'>✅ Finalizar inspeção</button>')+
+   '</div><p class="ajuda">No relatório, use “Salvar como PDF” na tela de impressão para baixar/compartilhar o PDF.</p>'+
+   '<h3>Histórico</h3><ul>'+(i.historico||[]).map(function(h){
+      return '<li>'+new Date(h.quando).toLocaleString('pt-BR')+' — '+esc(h.acao)+'</li>';}).join('')+'</ul></div>';
+
+  ['de','ate','setor','lote','talhao','variedade'].forEach(function(k){
+    document.getElementById('f-'+k).onchange=function(e){ filtros[k]=e.target.value; render(); };
+  });
+  desenharEvolucao(lista);
+  var ri=document.getElementById('resp-inspecao'), ru=document.getElementById('resp-unidade');
+  ri.addEventListener('input',function(){ i.responsavelInspecao=ri.value; tocar(i); });
+  ru.addEventListener('input',function(){ i.responsavelUnidade=ru.value; tocar(i); });
+  document.getElementById('imprimir').onclick=function(){ montarRelatorio(i); window.print(); };
+  document.getElementById('compartilhar').onclick=function(){ compartilharResumo(i,r); };
+  var fin=document.getElementById('finalizar');
+  if(fin) fin.onclick=function(){
+    if(!confirm('Finalizar a inspeção '+i.numero+'? Depois ela não poderá ser alterada sem reabrir (a reabertura fica registrada).')) return;
+    i.status='finalizada'; i.finalizadaEm=new Date().toISOString();
+    registrar(i,'Inspeção finalizada'+(i.responsavelInspecao?' por '+i.responsavelInspecao:''));
+    salvar(true); render();
+  };
+  var rea=document.getElementById('reabrir');
+  if(rea) rea.onclick=function(){
+    var motivo=prompt('Motivo da reabertura da inspeção finalizada (fica registrado no histórico):');
+    if(!motivo || !motivo.trim()){ alert('Reabertura cancelada: o motivo é obrigatório.'); return; }
+    i.status='rascunho'; i.finalizadaEm=null;
+    registrar(i,'Inspeção REABERTA. Motivo: '+motivo.trim());
+    salvar(true); render();
+  };
+}
+function desenharEvolucao(lista){
+  var cv=document.getElementById('grafico-evolucao'); if(!cv) return;
+  var ctx=cv.getContext('2d'), W=cv.width, H=cv.height, margem=46;
+  var pontos=lista.map(function(i){ return {data:(i.identificacao||{}).data||'',conf:C.resumoInspecao(i,estado.config).conformidadeGeral}; })
+    .filter(function(p){return p.conf!==null;}).sort(function(a,b){return a.data.localeCompare(b.data);});
+  ctx.clearRect(0,0,W,H); ctx.font='13px system-ui'; ctx.fillStyle='#6b7280';
+  [0,50,70,90,100].forEach(function(v){
+    var y=H-margem-(v/100)*(H-2*margem);
+    ctx.strokeStyle=v===90?'#16a34a':v===70?'#84cc16':v===50?'#eab308':'#e5e7eb';
+    ctx.beginPath(); ctx.moveTo(margem,y); ctx.lineTo(W-10,y); ctx.stroke();
+    ctx.fillText(v+'%',8,y+4);
+  });
+  if(!pontos.length){ ctx.fillStyle='#6b7280'; ctx.fillText('Sem avaliações com dados no filtro.',margem+10,H/2); return; }
+  ctx.strokeStyle='#14532d'; ctx.lineWidth=2.5; ctx.beginPath();
+  pontos.forEach(function(p,idx){
+    var x=pontos.length===1?(W+margem)/2:margem+idx*(W-margem-20)/(pontos.length-1);
+    var y=H-margem-(p.conf/100)*(H-2*margem);
+    if(idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  pontos.forEach(function(p,idx){
+    var x=pontos.length===1?(W+margem)/2:margem+idx*(W-margem-20)/(pontos.length-1);
+    var y=H-margem-(p.conf/100)*(H-2*margem);
+    ctx.fillStyle='#16a34a'; ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill();
+    ctx.fillStyle='#111827'; ctx.fillText(fmt(p.conf,0)+'%',x-14,y-10);
+    ctx.fillStyle='#6b7280'; ctx.fillText(dataBR(p.data),x-30,H-14);
+  });
+}
+function compartilharResumo(i,r){
+  var id=i.identificacao||{};
+  var texto='AGROCHECK '+i.numero+' — '+dataBR(id.data)+' — Setor '+(id.setor||'—')+', Lote '+(id.lote||'—')+', Talhão '+(id.talhao||'—')+
+    '\nConformidade geral: '+(r.conformidadeGeral===null?'sem dados':fmt(r.conformidadeGeral,1)+'% ('+(r.classificacaoGeral?r.classificacaoGeral.rotulo:'')+')')+
+    '\nAmostras: '+r.totalAmostras+' • Não conformidades: '+r.naoConformidades;
+  if(navigator.share){ navigator.share({title:'AGROCHECK '+i.numero,text:texto}).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(texto).then(function(){ alert('Resumo copiado. Cole onde quiser enviar.'); }); }
+  else alert(texto);
+}
+
+/* ---------- Relatório imprimível / PDF ---------- */
+function montarRelatorio(i){
+  var id=i.identificacao||{}, r=C.resumoInspecao(i,estado.config);
+  var positivos=r.porIndicador.filter(function(s){return s.conformidade!==null&&s.conformidade>=90;});
+  var atencao=r.porIndicador.filter(function(s){return s.conformidade!==null&&s.conformidade<70;});
+  function linhaId(rotulo,valor){ return '<tr><th style="width:34%">'+rotulo+'</th><td>'+esc(valor==null||valor===''?'—':valor)+'</td></tr>'; }
+  document.getElementById('relatorio').innerHTML=
+   '<h1>🌱 AGROCHECK</h1><p><strong>Avaliação da Qualidade do Plantio Mecanizado</strong><br>'+
+   'USINA ALTO ALEGRE S/A — UNIDADE FLORESTA<br>AUDITORIA OPERACIONAL – AUDI</p>'+
+   '<h2>Inspeção '+esc(i.numero)+' — '+(r.classificacaoGeral?r.classificacaoGeral.rotulo:'SEM DADOS')+
+   (r.conformidadeGeral===null?'':' ('+fmt(r.conformidadeGeral,1)+'% de conformidade)')+'</h2>'+
+   '<table>'+linhaId('Data',dataBR(id.data)+' ('+diaSemana(id.data)+')')+linhaId('Unidade',id.unidade)+
+   linhaId('Setor / Lote / Talhão',[id.setor,id.lote,id.talhao].filter(Boolean).join(' / '))+
+   linhaId('Nomenclatura',id.nomenclatura)+linhaId('Distância',id.distanciaKm?id.distanciaKm+' km':'')+
+   linhaId('Área plantada / útil',(id.areaPlantada?id.areaPlantada+' ha':'')+(id.areaUtil?' / '+id.areaUtil+' ha':''))+
+   linhaId('Variedade',id.variedade)+linhaId('Cana-soca',id.canaSoca)+linhaId('Tipo de plantio',id.tipoPlantio)+
+   linhaId('Idade da cana',id.idadeMeses?id.idadeMeses+' meses':'')+linhaId('Colheita no talhão',id.colheitaTalhao)+
+   linhaId('Porte da cana',id.porteM?id.porteM+' m':'')+linhaId('GPS',id.gps)+
+   linhaId('Situação',i.status==='finalizada'?'Finalizada':'Rascunho (não finalizada)')+
+   linhaId('Observações gerais',id.observacoes)+'</table>'+
+   '<h2>Resultados por módulo</h2><table><tr><th>Módulo</th><th>Conformidade</th><th>Classificação</th><th>Não conformidades</th></tr>'+
+   Object.keys(C.MODULOS).map(function(m){ var mm=r.porModulo[m];
+     return '<tr><td>'+esc(mm.nome)+'</td><td>'+(mm.conformidade===null?'sem dados':fmt(mm.conformidade,1)+'%')+'</td><td>'+
+      (mm.classificacao?mm.classificacao.rotulo:'—')+'</td><td>'+mm.naoConformidades+'</td></tr>'; }).join('')+'</table>'+
+   '<h2>Pontos positivos</h2>'+(positivos.length?'<ul>'+positivos.map(function(s){
+      return '<li>'+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
+      :'<p>Nenhum indicador com 90% ou mais de conformidade (ou ainda sem dados).</p>')+
+   '<h2>Pontos de atenção</h2>'+(atencao.length?'<ul>'+atencao.map(function(s){
+      return '<li>'+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão — '+s.abaixo+' abaixo, '+s.acima+' acima (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
+      :'<p>Nenhum indicador abaixo de 70% de conformidade (ou ainda sem dados).</p>')+
+   '<div class="quebra"></div><h2>Registro fotográfico</h2>'+
+   (i.fotos.length?'<div class="fotos">'+i.fotos.map(function(f,idx){
+      return '<div class="foto"><img src="'+f.dados+'"><div class="corpo"><strong>Foto '+(idx+1)+'</strong> '+esc(f.legenda||'')+
+       '<div>Talhão '+esc(f.talhao||id.talhao||'—')+(f.modulo?' • '+esc(f.modulo):'')+(f.amostra?' • Amostra '+esc(f.amostra):'')+
+       ' • '+dataBR(f.data)+(f.gps?' • GPS '+esc(f.gps):'')+'</div></div></div>';}).join('')+'</div>'
+      :'<p>Sem fotografias nesta inspeção.</p>')+
+   (id.observacoes?'<p><strong>Observações:</strong> '+esc(id.observacoes)+'</p>':'')+
+   '<div class="quebra"></div><h2>Amostras e indicadores</h2>'+tabelaEstatisticas(i)+
+   '<h2>Amostras registradas ('+i.amostras.length+')</h2><table><tr><th>Código</th><th>Muda diâm. (mm)</th><th>Sulcação prof. (cm)</th><th>Cobrição (cm)</th><th>Paralelismo (m)</th><th>Tolete compr. (cm)</th><th>Gemas viáveis/m</th><th>t/ha</th></tr>'+
+   i.amostras.map(function(a){ return '<tr><td>'+esc(a.codigo||'—')+'</td><td>'+esc(a.muda.diametro||'—')+'</td><td>'+esc(a.sulcacao.profundidade||'—')+
+     '</td><td>'+esc(a.sulcacao.cobricao||'—')+'</td><td>'+esc(a.sulcacao.paralelismo||'—')+'</td><td>'+esc(a.tolete.comprimento||'—')+
+     '</td><td>'+esc(a.distribuicao.viaveisMetro||'—')+'</td><td>'+esc(a.distribuicao.tonHa||'—')+'</td></tr>'; }).join('')+'</table>'+
+   '<p>Classificação: ÓTIMO 90–100% • BOM 70–&lt;90% • REGULAR 50–&lt;70% • RUIM abaixo de 50%. Conformidade geral = média dos indicadores com dados, pesos iguais.</p>'+
+   '<div class="assinaturas"><div class="assinatura">'+esc(i.responsavelInspecao||'Responsável pela inspeção')+'<br>Responsável pela inspeção</div>'+
+   '<div class="assinatura">'+esc(i.responsavelUnidade||'Responsável pela unidade')+'<br>Responsável pela unidade</div></div>'+
+   '<p style="margin-top:30px">Data: '+dataBR(hojeISO())+' — Relatório gerado pelo AGROCHECK (dados registrados neste aparelho).</p>';
+}
+
+/* ---------- Render geral ---------- */
+function render(){
+  renderMenu();
+  var el=document.getElementById('conteudo');
+  var i=atual();
+  if(tela==='inspecoes' || !i){ tela='inspecoes'; renderMenu(); renderInspecoes(el); return; }
+  if(tela==='1') renderIdentificacao(el,i);
+  else if(SECOES[tela]) renderSecao(el,i,tela);
+  else if(tela==='6') renderAmostras(el,i);
+  else if(tela==='7') renderFotos(el,i);
+  else if(tela==='8') renderDashboard(el,i);
+}
+document.getElementById('perfil').value=estado.perfil||'Administrador';
+document.getElementById('perfil').onchange=function(e){ estado.perfil=e.target.value; salvar(true); render(); };
+function estadoConexao(){
+  document.getElementById('estado-conexao').textContent=navigator.onLine?'🌐 Online':'📴 Offline (coleta continua, salva no aparelho)';
+}
+window.addEventListener('online',estadoConexao); window.addEventListener('offline',estadoConexao);
+estadoConexao(); render();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script>
+</body>
+</html>

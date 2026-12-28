@@ -1,0 +1,73 @@
+# AGROCHECK – Avaliação da Qualidade do Plantio Mecanizado
+
+Usina Alto Alegre S/A — Unidade Floresta — Auditoria Operacional (AUDI).
+
+Aplicativo web instalável (PWA), responsivo para computador, tablet e celular
+Android, com coleta em campo **offline**. Pronto para publicar no GitHub Pages:
+basta enviar todos os arquivos desta pasta (exceto `testes/`, opcional) para a
+raiz do repositório e ativar o Pages na branch principal.
+
+## Arquivos
+
+- `index.html` — aplicativo completo (interface dos 8 módulos).
+- `404.html` — cópia idêntica do `index.html` (links diretos no GitHub Pages).
+- `agrocheck-core.js` — núcleo de cálculos (padrões, conformidade, classificação).
+- `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — instalação PWA e offline.
+- `testes/teste-calculos.js` — 42 testes dos cálculos (`node testes/teste-calculos.js`).
+- `testes/teste-interface.js` — smoke test da interface (`node testes/teste-interface.js`).
+
+## O que funciona
+
+1. **Identificação** — número automático (AG-AAAA-0001), data e dia da semana,
+   unidade, setor, lote, talhão, nomenclatura, distância (km), áreas (ha),
+   variedade, cana-soca, tipo de plantio, idade (meses), colheita, porte (m),
+   observações e GPS opcional. Setores/lotes/talhões/variedades são reutilizáveis.
+2. **Muda (TCPM)** — diâmetro 16–32 mm; gemas viáveis ≥80%, brocadas ≤10%,
+   intumescidas ≤10% (percentuais automáticos sobre o total de gemas).
+3. **Sulcação e Cobrição (TCPL)** — profundidade 15–25 cm, cobrição 5–12 cm,
+   paralelismo 1,50–1,70 m, projeto de sulcação sim/não.
+4. **Tolete (TCPL)** — comprimento 30–45 cm, 2–4 gemas, viáveis ≥80%, danos
+   (arranquio/rachadura/broca) e intumescidas ≤5% cada.
+5. **Distribuição (TCPL)** — gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L
+   (unidade marcada como pendente de validação, como no prompt), 10–25 t/ha.
+6. **Amostras** — até 50 por inspeção; adicionar, editar, duplicar, excluir;
+   média, menor, maior, dentro/abaixo/acima e conformidade por indicador.
+   Preenchimento parcial permitido; indicador sem dados não é classificado.
+7. **Fotos** — até 8 por inspeção, câmera ou galeria, legenda, módulo, amostra,
+   talhão, data e GPS opcional. Entram no relatório.
+8. **Dashboard e Relatórios** — totais, talhões, área, conformidade média,
+   não conformidades, gráficos por módulo/talhão/setor, evolução, filtros por
+   data/setor/lote/talhão/variedade e relatório imprimível (página 1 resumo e
+   pontos positivos/de atenção, fotos, tabela de amostras, assinaturas).
+   Para PDF: imprimir → “Salvar como PDF”.
+
+Classificação: ÓTIMO 90–100%, BOM 70–<90%, REGULAR 50–<70%, RUIM <50%.
+Conformidade geral = média dos indicadores com dados, pesos iguais.
+Inspeção finalizada fica travada; reabrir exige motivo e fica no histórico.
+Salvamento automático local e retomada de inspeção inacabada.
+
+## Limitações honestas (importante)
+
+- **Sem nuvem nesta versão.** Não foi criado banco Supabase novo (limite de
+  projetos gratuitos). Os dados ficam **somente neste aparelho** (navegador).
+  Limpar os dados do navegador ou trocar de aparelho apaga as inspeções.
+- **Backup/sincronização manual:** use **Exportar backup (JSON)** na tela de
+  Inspeções e **Importar** no outro aparelho. A importação não duplica
+  (mesma inspeção só entra se for mais nova).
+- **Login/perfis são controle local**, sem senha e sem segurança real:
+  Administrador/Auditor/Responsável técnico/Consulta gerencial apenas liberam
+  ou travam a edição neste aparelho. Não é autenticação de servidor nem RLS.
+- **Denominador do tolete:** o formulário não define o denominador dos
+  percentuais; o Administrador configura na tela de Inspeções (campo “Total
+  avaliado” de cada amostra ou número de gemas). O app não presume.
+- Fotos são reduzidas (máx. 1280 px) para caber no armazenamento do aparelho;
+  muitas inspeções com fotos podem encher a memória — exporte o backup.
+- GPS, câmera e instalação dependem de permissão do aparelho/navegador.
+- Nenhum dado de exemplo é criado: o app abre vazio.
+
+## Próximo passo possível (quando houver vaga/decisão)
+
+Ligar a um Supabase (tabelas de inspeções/amostras/fotos, autenticação real e
+RLS por perfil) para sincronização automática entre aparelhos e consulta
+gerencial centralizada. Isso exige criar o projeto e as contas — decisão do
+responsável, não feita automaticamente.

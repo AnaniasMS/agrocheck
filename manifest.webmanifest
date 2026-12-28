@@ -1,0 +1,15 @@
+{
+  "name": "AGROCHECK – Avaliação da Qualidade do Plantio Mecanizado",
+  "short_name": "AGROCHECK",
+  "description": "Auditoria Operacional (AUDI) – Usina Alto Alegre S/A, Unidade Floresta. Inspeções de campo offline, salvas no aparelho.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14532d",
+  "theme_color": "#14532d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
