@@ -88,6 +88,90 @@
     return true;
   }
 
+  // Modulos tecnicos 02 a 05: cada um com lista propria de ate 50 amostras
+  // por inspecao (mesmo criterio do Modulo 2 - Muda), salvando ao preencher.
+  var MAX_AMOSTRAS_POR_MODULO = 50;
+  var MODULOS_AMOSTRAS = {
+    muda: { lista: 'mudaAmostras', prefixo: 'M', campos: CAMPOS_MUDA },
+    sulcacao: { lista: 'sulcacaoAmostras', prefixo: 'S',
+      campos: ['profundidade', 'cobricao', 'paralelismo', 'projeto', 'observacoes'] },
+    tolete: { lista: 'toleteAmostras', prefixo: 'T',
+      campos: ['comprimento', 'numGemas', 'totalAvaliado', 'viaveis', 'danosArranquio',
+        'danosRachadura', 'danosBroca', 'intumescidas', 'observacoes'] },
+    distribuicao: { lista: 'distribuicaoAmostras', prefixo: 'D',
+      campos: ['totalGemasMetro', 'viaveisMetro', 'inviaveisMetro', 'pesoKgMetro', 'tonHa', 'observacoes'] }
+  };
+  function amostraModuloVazia(modulo, codigo, id) {
+    var cfg = MODULOS_AMOSTRAS[modulo];
+    var a = { id: id || '', codigo: codigo || '' };
+    (cfg ? cfg.campos : []).forEach(function (c) { a[c] = ''; });
+    return a;
+  }
+  function temDadosModulo(modulo, dados) {
+    var cfg = MODULOS_AMOSTRAS[modulo];
+    if (!cfg || !dados) return false;
+    return cfg.campos.some(function (c) {
+      return dados[c] !== null && dados[c] !== undefined && String(dados[c]).trim() !== '';
+    });
+  }
+  function listaModulo(inspecao, modulo) {
+    var cfg = MODULOS_AMOSTRAS[modulo];
+    return (inspecao && cfg && Array.isArray(inspecao[cfg.lista])) ? inspecao[cfg.lista] : null;
+  }
+  function podeAdicionarAmostra(inspecao, modulo) {
+    var lista = listaModulo(inspecao, modulo);
+    return (lista ? lista.length : 0) < MAX_AMOSTRAS_POR_MODULO;
+  }
+  // Percentuais automaticos de uma amostra de tolete (denominador configuravel).
+  function percentuaisTolete(amostra, config) {
+    var a = amostra || {};
+    var den = denominadorTolete({ tolete: a }, config);
+    return {
+      viaveisPct: pct(a.viaveis, den),
+      arranquioPct: pct(a.danosArranquio, den),
+      rachaduraPct: pct(a.danosRachadura, den),
+      brocaPct: pct(a.danosBroca, den),
+      intumescidasPct: pct(a.intumescidas, den)
+    };
+  }
+  // Migracao compativel dos modulos 03 a 05: formato antigo guardava cada
+  // secao dentro de amostras[].sulcacao/tolete/distribuicao. Copia as
+  // preenchidas para a lista propria do modulo, SEM apagar o formato antigo
+  // e sem duplicar (se a lista ja existe, nao mexe). Inclui a muda.
+  function migrarModulos(inspecao) {
+    if (!inspecao) return false;
+    var migrou = migrarMuda(inspecao);
+    ['sulcacao', 'tolete', 'distribuicao'].forEach(function (modulo) {
+      var cfg = MODULOS_AMOSTRAS[modulo];
+      if (Array.isArray(inspecao[cfg.lista])) return;
+      migrou = true;
+      var antigas = (inspecao.amostras || []).filter(function (a) {
+        return a && temDadosModulo(modulo, a[modulo]);
+      });
+      if (antigas.length) {
+        inspecao[cfg.lista] = antigas.map(function (a, idx) {
+          var nova = amostraModuloVazia(modulo,
+            a.codigo || (cfg.prefixo + String(idx + 1).padStart(2, '0')),
+            (a.id ? String(a.id) + '-' + modulo : modulo + '-migrada-' + (idx + 1)));
+          cfg.campos.forEach(function (c) {
+            if (a[modulo][c] !== null && a[modulo][c] !== undefined) nova[c] = a[modulo][c];
+          });
+          return nova;
+        });
+      } else {
+        inspecao[cfg.lista] = [amostraModuloVazia(modulo, cfg.prefixo + '01', modulo + '-1')];
+      }
+    });
+    return migrou;
+  }
+  // Amostras de um modulo no formato que os indicadores esperam ({modulo: dados}).
+  // Lista propria quando existe; senao, formato antigo (amostras gerais).
+  function amostrasDoModulo(inspecao, modulo) {
+    var lista = listaModulo(inspecao, modulo);
+    if (lista) return lista.map(function (a) { var o = {}; o[modulo] = a || {}; return o; });
+    return (inspecao && inspecao.amostras) || [];
+  }
+
   var MODULOS = {
     muda: 'Procedência e Qualidade da Muda (TCPM)',
     sulcacao: 'Qualidade da Sulcação e Cobrição (TCPL)',
@@ -162,43 +246,52 @@
     return v.length ? v.reduce(function (s, x) { return s + x; }, 0) / v.length : null;
   }
 
-  // Resumo completo de uma inspecao: por indicador, por modulo e geral
-  // (media dos indicadores de conformidade, pesos iguais; sem dados = nao classificado).
-  // Resumo do Modulo 02 considerando TODAS as amostras de muda preenchidas.
-  function resumoMuda(inspecao) {
-    var lista = (inspecao && Array.isArray(inspecao.mudaAmostras))
-      ? inspecao.mudaAmostras.map(function (m) { return { muda: m || {} }; })
-      : ((inspecao && inspecao.amostras) || []);
-    var porIndicador = INDICADORES.filter(function (i) { return i.modulo === 'muda'; })
-      .map(function (ind) { return estatisticasIndicador(ind, lista, null); });
+  // Resumo de um modulo tecnico considerando TODAS as suas amostras
+  // preenchidas (ate 50). Sem dados = conformidade null, sem classificacao.
+  function resumoModulo(inspecao, modulo, config) {
+    var lista = amostrasDoModulo(inspecao, modulo);
+    var porIndicador = INDICADORES.filter(function (i) { return i.modulo === modulo; })
+      .map(function (ind) { return estatisticasIndicador(ind, lista, config); });
     var conf = mediaDe(porIndicador.map(function (i) { return i.conformidade; }));
-    return { porIndicador: porIndicador, conformidade: conf, classificacao: classificar(conf),
-      total: (inspecao && Array.isArray(inspecao.mudaAmostras)) ? inspecao.mudaAmostras.length : lista.length,
+    return { modulo: modulo, porIndicador: porIndicador, conformidade: conf,
+      classificacao: classificar(conf), total: lista.length,
+      maximo: MAX_AMOSTRAS_POR_MODULO,
       naoConformidades: porIndicador.reduce(function (s, i) { return s + i.abaixo + i.acima; }, 0) };
   }
+  function resumoMuda(inspecao) { return resumoModulo(inspecao, 'muda', null); }
 
   function resumoInspecao(inspecao, config) {
-    var amostras = (inspecao && inspecao.amostras) || [];
-    // Muda vem da lista propria (mudaAmostras) quando existe; senao, formato antigo.
-    var amostrasMuda = (inspecao && Array.isArray(inspecao.mudaAmostras))
-      ? inspecao.mudaAmostras.map(function (m) { return { muda: m || {} }; }) : amostras;
+    // Cada modulo le a SUA lista (ate 50 amostras); formato antigo sem listas
+    // proprias cai para as amostras gerais. Sem contagem duplicada: a
+    // conformidade geral e a media dos indicadores, nao das amostras.
+    var porModuloAmostras = {};
+    Object.keys(MODULOS).forEach(function (m) { porModuloAmostras[m] = amostrasDoModulo(inspecao, m); });
     var porIndicador = INDICADORES.map(function (ind) {
-      return estatisticasIndicador(ind, ind.modulo === 'muda' ? amostrasMuda : amostras, config);
+      return estatisticasIndicador(ind, porModuloAmostras[ind.modulo], config);
     });
-    var porModulo = {};
+    var porModulo = {}, totalPorModulo = {};
     Object.keys(MODULOS).forEach(function (m) {
       var confs = porIndicador.filter(function (i) { return i.modulo === m; }).map(function (i) { return i.conformidade; });
       var conf = mediaDe(confs);
+      totalPorModulo[m] = porModuloAmostras[m].length;
       porModulo[m] = { nome: MODULOS[m], conformidade: conf, classificacao: classificar(conf),
+        total: totalPorModulo[m], maximo: MAX_AMOSTRAS_POR_MODULO,
         naoConformidades: porIndicador.filter(function (i) { return i.modulo === m; })
           .reduce(function (s, i) { return s + i.abaixo + i.acima; }, 0) };
     });
     var geral = mediaDe(porIndicador.map(function (i) { return i.conformidade; }));
+    var temListas = Object.keys(MODULOS).some(function (m) { return listaModulo(inspecao, m); });
     return {
       porIndicador: porIndicador, porModulo: porModulo,
       conformidadeGeral: geral, classificacaoGeral: classificar(geral),
-      totalAmostras: amostras.length,
-      totalMudaAmostras: amostrasMuda.length,
+      totalPorModulo: totalPorModulo,
+      totalAmostras: temListas
+        ? Object.keys(totalPorModulo).reduce(function (s, m) { return s + totalPorModulo[m]; }, 0)
+        : ((inspecao && inspecao.amostras) || []).length,
+      totalMudaAmostras: totalPorModulo.muda,
+      totalSulcacaoAmostras: totalPorModulo.sulcacao,
+      totalToleteAmostras: totalPorModulo.tolete,
+      totalDistribuicaoAmostras: totalPorModulo.distribuicao,
       naoConformidades: porIndicador.reduce(function (s, i) { return s + i.abaixo + i.acima; }, 0)
     };
   }
@@ -217,5 +310,10 @@
     amostraMudaVazia: amostraMudaVazia, temDadosMuda: temDadosMuda,
     podeAdicionarMuda: podeAdicionarMuda, percentuaisMuda: percentuaisMuda,
     migrarMuda: migrarMuda, resumoMuda: resumoMuda,
+    MAX_AMOSTRAS_POR_MODULO: MAX_AMOSTRAS_POR_MODULO, MODULOS_AMOSTRAS: MODULOS_AMOSTRAS,
+    amostraModuloVazia: amostraModuloVazia, temDadosModulo: temDadosModulo,
+    listaModulo: listaModulo, podeAdicionarAmostra: podeAdicionarAmostra,
+    percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
+    amostrasDoModulo: amostrasDoModulo, resumoModulo: resumoModulo,
     estatisticasIndicador: estatisticasIndicador, resumoInspecao: resumoInspecao, padraoTexto: padraoTexto };
 });

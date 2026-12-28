@@ -13,7 +13,7 @@ raiz do repositório e ativar o Pages na branch principal.
 - `404.html` — cópia idêntica do `index.html` (links diretos no GitHub Pages).
 - `agrocheck-core.js` — núcleo de cálculos (padrões, conformidade, classificação).
 - `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — instalação PWA e offline.
-- `testes/teste-calculos.js` — testes dos cálculos, limite/migração da muda (`node testes/teste-calculos.js`).
+- `testes/teste-calculos.js` — testes dos cálculos, limite de 50/migração/conformidade de cada módulo (`node testes/teste-calculos.js`).
 - `testes/teste-interface.js` — smoke test da interface (`node testes/teste-interface.js`).
 
 ## O que funciona
@@ -27,24 +27,36 @@ raiz do repositório e ativar o Pages na branch principal.
    Código, altura (cm), diâmetro 16–32 mm, total de gemas, viáveis ≥80%,
    brocadas ≤10%, intumescidas ≤10% e observações; percentuais automáticos
    por amostra e médias/conformidade do módulo sobre todas as amostras.
-   **Salva automaticamente assim que o campo é preenchido** (sem botão salvar,
-   com indicação “Salvo automaticamente” + horário). Inspeções antigas, com a
-   muda dentro da amostra geral, são migradas sem apagar os dados antigos.
-3. **Sulcação e Cobrição (TCPL)** — profundidade 15–25 cm, cobrição 5–12 cm,
-   paralelismo 1,50–1,70 m, projeto de sulcação sim/não.
-4. **Tolete (TCPL)** — comprimento 30–45 cm, 2–4 gemas, viáveis ≥80%, danos
-   (arranquio/rachadura/broca) e intumescidas ≤5% cada.
-5. **Distribuição (TCPL)** — gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L
-   (unidade marcada como pendente de validação, como no prompt), 10–25 t/ha.
-6. **Amostras** — até 50 por inspeção (módulos 3 a 5); adicionar, editar, duplicar, excluir;
-   média, menor, maior, dentro/abaixo/acima e conformidade por indicador.
-   Preenchimento parcial permitido; indicador sem dados não é classificado.
-7. **Fotos** — até 8 por inspeção, câmera ou galeria, legenda, módulo, amostra,
-   talhão, data e GPS opcional. Entram no relatório.
+3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
+   próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
+   paralelismo 1,50–1,70 m, projeto de sulcação sim/não, observações.
+4. **Tolete (TCPL)** — até **50 amostras** próprias por inspeção.
+   Comprimento 30–45 cm, 2–4 gemas, viáveis ≥80%, danos
+   (arranquio/rachadura/broca) e intumescidas ≤5% cada, com percentuais
+   automáticos por amostra.
+5. **Distribuição (TCPL)** — até **50 amostras** próprias por inspeção.
+   Gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L (unidade marcada como
+   pendente de validação, como no prompt), 10–25 t/ha.
+
+   Nos módulos 2 a 5 (e também na Identificação, nas Fotos e nos
+   responsáveis do relatório), o campo **salva automaticamente assim que é
+   preenchido** — sem botão salvar, com indicação “💾 Salvo automaticamente
+   às HH:MM:SS”. Contador “X de 50”, limite honesto (nada é apagado ao
+   atingir 50) e preenchimento parcial permitido; indicador sem dados não
+   entra na média nem é classificado. Inspeções antigas, com as seções
+   dentro da amostra geral, são migradas para a lista de cada módulo sem
+   apagar os dados antigos e sem duplicar.
+6. **Amostras** — **resumo** das quatro listas (muda, sulcação, tolete e
+   distribuição, cada uma “X de 50”, com conformidade e classificação por
+   módulo) e média, menor, maior, dentro/abaixo/acima e conformidade por
+   indicador. Não é uma quinta lista: não conta amostra em dobro.
+7. **Fotos** — até 8 por inspeção, câmera ou galeria, legenda, módulo, amostra
+   (de qualquer um dos módulos 2 a 5), talhão, data e GPS opcional.
+   Entram no relatório.
 8. **Dashboard e Relatórios** — totais, talhões, área, conformidade média,
    não conformidades, gráficos por módulo/talhão/setor, evolução, filtros por
    data/setor/lote/talhão/variedade e relatório imprimível (página 1 resumo e
-   pontos positivos/de atenção, fotos, tabela de amostras, assinaturas).
+   pontos positivos/de atenção, fotos, tabela de amostras de cada módulo (X de 50), assinaturas).
    Para PDF: imprimir → “Salvar como PDF”.
 
 Classificação: ÓTIMO 90–100%, BOM 70–<90%, REGULAR 50–<70%, RUIM <50%.
