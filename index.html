@@ -355,7 +355,7 @@ function celulaPct(valor,min,max){
   return '<span class="st-'+C.statusValor(valor,min,max)+'">'+fmt(valor,1)+'%</span>';
 }
 var MODULOS_UI={
- muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',
+ muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',focoRotulo:'a Altura',focoPreencha:'a altura',
   campos:[
    {chave:'altura',rotulo:'Altura',unidade:'cm',tipo:'number'},
    {chave:'diametro',rotulo:'Diâmetro dos colmos',unidade:'mm',tipo:'number',padrao:'16 a 32 mm'},
@@ -370,7 +370,7 @@ var MODULOS_UI={
    {rotulo:'Brocadas',valor:function(a){return celulaPct(C.percentuaisMuda(a).brocadasPct,null,10);}},
    {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisMuda(a).intumescidasPct,null,10);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- sulcacao:{tela:'3',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',nomeCurto:'sulcação',nomeAmostra:'amostra de sulcação',
+ sulcacao:{tela:'3',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',nomeCurto:'sulcação',nomeAmostra:'amostra de sulcação',focoRotulo:'a Profundidade da sulcação',focoPreencha:'a profundidade da sulcação',
   campos:[
    {chave:'profundidade',rotulo:'Profundidade da sulcação',unidade:'cm',tipo:'number',padrao:'15 a 25 cm'},
    {chave:'cobricao',rotulo:'Camada de solo sobre a cana',unidade:'cm',tipo:'number',padrao:'5 a 12 cm'},
@@ -383,7 +383,7 @@ var MODULOS_UI={
    {rotulo:'Paralelismo (m)',valor:function(a){return celulaValor(a.paralelismo);}},
    {rotulo:'Projeto',valor:function(a){return celulaValor(a.projeto);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- tolete:{tela:'4',titulo:'4. Qualidade do Tolete (TCPL)',nomeCurto:'tolete',nomeAmostra:'amostra de tolete',
+ tolete:{tela:'4',titulo:'4. Qualidade do Tolete (TCPL)',nomeCurto:'tolete',nomeAmostra:'amostra de tolete',focoRotulo:'o Comprimento do tolete',focoPreencha:'o comprimento do tolete',
   campos:[
    {chave:'comprimento',rotulo:'Comprimento do tolete',unidade:'cm',tipo:'number',padrao:'30 a 45 cm'},
    {chave:'numGemas',rotulo:'Número de gemas',unidade:'gemas',tipo:'number',padrao:'2 a 4 gemas'},
@@ -403,7 +403,7 @@ var MODULOS_UI={
    {rotulo:'Broca',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).brocaPct,null,5);}},
    {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).intumescidasPct,null,5);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',
+ distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'o Total de gemas por metro',focoPreencha:'o total de gemas por metro',
   campos:[
    {chave:'totalGemasMetro',rotulo:'Total de gemas por metro',unidade:'gemas/m',tipo:'number'},
    {chave:'viaveisMetro',rotulo:'Gemas viáveis por metro linear',unidade:'gemas/m',tipo:'number',padrao:'10 a 30 gemas/m'},
@@ -475,10 +475,8 @@ function renderModuloAmostras(el,i,modulo){
   var amostra=lista[atualPorModulo[modulo]]||null;
   el.innerHTML='<div class="cartao"><h2>'+ui.titulo+'</h2>'+cabecalhoInspecao(i)+
    '<p class="ajuda">Até '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' por inspeção ('+lista.length+' de '+MAX_AMOSTRAS+' agora). '+
-   (modulo==='muda'
-     ? 'Preencha os campos (salva automaticamente ao digitar) e toque em <strong>💾 Salvar amostra</strong>: confirma o salvamento, '+
-       'prepara a próxima amostra em branco e volta o foco para a <strong>Altura</strong>. Preenchimento parcial é permitido.</p>'
-     : 'Preencha os campos e a amostra <strong>salva automaticamente na hora</strong>, sem botão salvar. Preenchimento parcial é permitido.</p>')+
+   'Preencha os campos (salva automaticamente ao digitar) e toque em <strong>💾 Salvar amostra</strong>: confirma o salvamento, '+
+   'prepara a próxima amostra em branco e volta o foco para <strong>'+ui.focoRotulo+'</strong>. Preenchimento parcial é permitido.</p>'+
    textoSalvoHTML(modulo)+
    (cheia?'<div class="aviso">⚠️ Limite de '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' atingido nesta inspeção. '+
      'Para cadastrar outra, exclua uma amostra ou crie uma nova inspeção. Nenhuma amostra foi apagada automaticamente.</div>':'')+
@@ -491,10 +489,8 @@ function renderModuloAmostras(el,i,modulo){
        campoHTML(modulo+'-amostra',{chave:'codigo',rotulo:'Código da amostra'},amostra.codigo)+
        ui.campos.map(function(c){return campoHTML(modulo,c,amostra[c.chave]);}).join('')+
        '</div></fieldset>'+
-       (modulo==='muda'
-         ? '<div class="linha-botoes"><button type="button" class="acao salvar-amostra" id="salvar-muda" '+(leitura?'disabled':'')+
-           '>💾 Salvar amostra</button><span class="confirmacao-salva" id="muda-salva-confirmacao" aria-live="polite"></span></div>'
-         : '')+
+       '<div class="linha-botoes"><button type="button" class="acao salvar-amostra" id="salvar-'+modulo+'" '+(leitura?'disabled':'')+
+       '>💾 Salvar amostra</button><span class="confirmacao-salva" id="'+modulo+'-salva-confirmacao" aria-live="polite"></span></div>'+
        '<div id="resultado-'+modulo+'">'+resultadoAmostraHTML(amostra,modulo)+'</div>'
      : '<p>Nenhuma amostra selecionada. Adicione uma '+ui.nomeAmostra+' para preencher.</p>')+
    '<div id="resumo-'+modulo+'">'+resumoModuloHTML(i,modulo)+'</div></div>';
@@ -540,41 +536,44 @@ function renderModuloAmostras(el,i,modulo){
     var campo=document.getElementById(modulo+'-'+ui.campos[0].chave);
     if(campo&&campo.focus) campo.focus();
   };
-  // Modulo 02 (Muda): botao "Salvar amostra" apos os campos. Salva na hora
-  // (o autosave ao digitar continua), confirma com horario, prepara a
-  // proxima amostra em branco e volta o foco para a Altura.
-  var salvarMuda=document.getElementById('salvar-muda');
-  if(salvarMuda&&amostra) salvarMuda.onclick=function(){
+  // Modulos 02 a 05: botao "Salvar amostra" apos os campos (mesmo criterio
+  // nos quatro). Salva na hora (o autosave ao digitar continua), confirma
+  // com horario, prepara a proxima amostra em branco e volta o foco para o
+  // primeiro campo do modulo (Muda: Altura; Sulcacao: Profundidade da
+  // sulcacao; Tolete: Comprimento do tolete; Distribuicao: Total de gemas
+  // por metro). Amostra vazia ou limite de 50 nao cria nova.
+  var salvarAmostraBtn=document.getElementById('salvar-'+modulo);
+  if(salvarAmostraBtn&&amostra) salvarAmostraBtn.onclick=function(){
     if(somenteLeitura()) return;
     if(!salvarImediato(i)) return; // memoria cheia: nao promete salvamento
     var hora=(ultimoSalvamento||new Date()).toLocaleTimeString('pt-BR');
     var confirmacao='✅ Amostra salva às '+hora+'.';
-    function focarAltura(){
-      var campo=document.getElementById('muda-altura');
+    function focarPrimeiroCampo(){
+      var campo=document.getElementById(modulo+'-'+ui.campos[0].chave);
       if(!campo||!campo.focus) return;
       try{ campo.focus({preventScroll:false}); }catch(e){ campo.focus(); }
     }
     function avisar(texto){
-      var elConf=document.getElementById('muda-salva-confirmacao');
+      var elConf=document.getElementById(modulo+'-salva-confirmacao');
       if(elConf) elConf.textContent=texto;
     }
-    if(!C.temDadosModulo('muda',amostra)){
+    if(!C.temDadosModulo(modulo,amostra)){
       // Totalmente vazia: so salva e avisa, sem criar outra vazia duplicada.
-      avisar(confirmacao+' Esta amostra ainda está em branco, por isso nenhuma nova foi criada — preencha a altura.');
-      focarAltura();
+      avisar(confirmacao+' Esta amostra ainda está em branco, por isso nenhuma nova foi criada — preencha '+ui.focoPreencha+'.');
+      focarPrimeiroCampo();
       return;
     }
-    if(!C.podeAdicionarAmostra(i,'muda')){
-      avisar(confirmacao+' Limite de '+MAX_AMOSTRAS+' amostras de muda atingido: nenhuma nova foi criada.');
-      focarAltura();
+    if(!C.podeAdicionarAmostra(i,modulo)){
+      avisar(confirmacao+' Limite de '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' atingido: nenhuma nova foi criada.');
+      focarPrimeiroCampo();
       return;
     }
-    var nova=Object.assign(C.amostraModuloVazia('muda',proximoCodigo(i,'muda')),{id:uid()});
+    var nova=Object.assign(C.amostraModuloVazia(modulo,proximoCodigo(i,modulo)),{id:uid()});
     lista.push(nova);
-    atualPorModulo.muda=lista.length-1;
+    atualPorModulo[modulo]=lista.length-1;
     salvarImediato(i); render();
-    avisar(confirmacao+' Nova amostra '+nova.codigo+' pronta — preencha a altura.');
-    focarAltura();
+    avisar(confirmacao+' Nova amostra '+nova.codigo+' pronta — preencha '+ui.focoPreencha+'.');
+    focarPrimeiroCampo();
   };
   if(amostra) ligarCampos(el,amostra,function(){ salvarImediato(i); atualizarParcial(); });
 }

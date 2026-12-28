@@ -37,18 +37,31 @@ raiz do repositório e ativar o Pages na branch principal.
 3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
    próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
    paralelismo 1,50–1,70 m, projeto de sulcação sim/não, observações.
+   Botão **“💾 Salvar amostra”** após os campos, igual ao da Muda: confirma
+   “Amostra salva às HH:MM:SS”, prepara a próxima em branco (código
+   automático; amostra vazia ou limite de 50 não cria nova) e volta o foco
+   para **Profundidade da sulcação**.
 4. **Tolete (TCPL)** — até **50 amostras** próprias por inspeção.
    Comprimento 30–45 cm, 2–4 gemas, viáveis ≥80%, danos
    (arranquio/rachadura/broca) e intumescidas ≤5% cada, com percentuais
-   automáticos por amostra.
+   automáticos por amostra. Botão **“💾 Salvar amostra”** após os campos,
+   igual ao da Muda (confirmação com horário, próxima em branco com código
+   automático, vazia/limite de 50 sem criar nova) e foco de volta para
+   **Comprimento do tolete**.
 5. **Distribuição (TCPL)** — até **50 amostras** próprias por inspeção.
    Gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L (unidade marcada como
-   pendente de validação, como no prompt), 10–25 t/ha.
+   pendente de validação, como no prompt), 10–25 t/ha. Botão
+   **“💾 Salvar amostra”** após os campos, igual ao da Muda (confirmação
+   com horário, próxima em branco com código automático, vazia/limite de
+   50 sem criar nova) e foco de volta para **Total de gemas por metro**.
 
    Nos módulos 2 a 5 (e também na Identificação, nas Fotos e nos
    responsáveis do relatório), o campo **salva automaticamente assim que é
    preenchido**, com indicação “💾 Salvo automaticamente
-   às HH:MM:SS”. Contador “X de 50”, limite honesto (nada é apagado ao
+   às HH:MM:SS” — o botão “💾 Salvar amostra” dos módulos 2 a 5 não muda
+   isso: ele confirma o salvamento, prepara a próxima amostra em branco e
+   devolve o foco ao primeiro campo de cada módulo (desabilitado em somente
+   leitura). Contador “X de 50”, limite honesto (nada é apagado ao
    atingir 50) e preenchimento parcial permitido; indicador sem dados não
    entra na média nem é classificado. Inspeções antigas, com as seções
    dentro da amostra geral, são migradas para a lista de cada módulo sem
