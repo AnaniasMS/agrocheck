@@ -13,7 +13,7 @@ raiz do repositório e ativar o Pages na branch principal.
 - `404.html` — cópia idêntica do `index.html` (links diretos no GitHub Pages).
 - `agrocheck-core.js` — núcleo de cálculos (padrões, conformidade, classificação).
 - `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — instalação PWA e offline.
-- `testes/teste-calculos.js` — 42 testes dos cálculos (`node testes/teste-calculos.js`).
+- `testes/teste-calculos.js` — testes dos cálculos, limite/migração da muda (`node testes/teste-calculos.js`).
 - `testes/teste-interface.js` — smoke test da interface (`node testes/teste-interface.js`).
 
 ## O que funciona
@@ -22,15 +22,21 @@ raiz do repositório e ativar o Pages na branch principal.
    unidade, setor, lote, talhão, nomenclatura, distância (km), áreas (ha),
    variedade, cana-soca, tipo de plantio, idade (meses), colheita, porte (m),
    observações e GPS opcional. Setores/lotes/talhões/variedades são reutilizáveis.
-2. **Muda (TCPM)** — diâmetro 16–32 mm; gemas viáveis ≥80%, brocadas ≤10%,
-   intumescidas ≤10% (percentuais automáticos sobre o total de gemas).
+2. **Muda (TCPM)** — até **50 amostras de muda por inspeção** (lista própria:
+   adicionar, editar, duplicar, excluir, com aviso ao atingir o limite).
+   Código, altura (cm), diâmetro 16–32 mm, total de gemas, viáveis ≥80%,
+   brocadas ≤10%, intumescidas ≤10% e observações; percentuais automáticos
+   por amostra e médias/conformidade do módulo sobre todas as amostras.
+   **Salva automaticamente assim que o campo é preenchido** (sem botão salvar,
+   com indicação “Salvo automaticamente” + horário). Inspeções antigas, com a
+   muda dentro da amostra geral, são migradas sem apagar os dados antigos.
 3. **Sulcação e Cobrição (TCPL)** — profundidade 15–25 cm, cobrição 5–12 cm,
    paralelismo 1,50–1,70 m, projeto de sulcação sim/não.
 4. **Tolete (TCPL)** — comprimento 30–45 cm, 2–4 gemas, viáveis ≥80%, danos
    (arranquio/rachadura/broca) e intumescidas ≤5% cada.
 5. **Distribuição (TCPL)** — gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L
    (unidade marcada como pendente de validação, como no prompt), 10–25 t/ha.
-6. **Amostras** — até 50 por inspeção; adicionar, editar, duplicar, excluir;
+6. **Amostras** — até 50 por inspeção (módulos 3 a 5); adicionar, editar, duplicar, excluir;
    média, menor, maior, dentro/abaixo/acima e conformidade por indicador.
    Preenchimento parcial permitido; indicador sem dados não é classificado.
 7. **Fotos** — até 8 por inspeção, câmera ou galeria, legenda, módulo, amostra,

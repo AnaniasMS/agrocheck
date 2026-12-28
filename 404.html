@@ -105,6 +105,7 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
 var C = window.AgroCheckCore;
 var CHAVE = 'agrocheck-v1';
 var MAX_AMOSTRAS = 50, MAX_FOTOS = 8;
+var MAX_MUDA = C.MAX_AMOSTRAS_MUDA || 50;
 
 function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
@@ -119,7 +120,8 @@ function inspecaoVazia(numero){
     finalizadaEm:null,responsavelInspecao:'',responsavelUnidade:'',
     identificacao:{data:hojeISO(),unidade:'Floresta',setor:'',lote:'',talhao:'',nomenclatura:'',distanciaKm:'',areaPlantada:'',areaUtil:'',
       variedade:'',canaSoca:'',tipoPlantio:'',idadeMeses:'',colheitaTalhao:'',porteM:'',observacoes:'',gps:''},
-    amostras:[amostraVazia('A01')],fotos:[],
+    amostras:[amostraVazia('A01')],
+    mudaAmostras:[Object.assign(C.amostraMudaVazia('M01'),{id:uid()})],fotos:[],
     historico:[{quando:new Date().toISOString(),acao:'Inspeção criada'}]};
 }
 function estadoPadrao(){ return {versao:1,sequencia:0,perfil:'Administrador',config:{denominadorTolete:'totalAvaliado'},
@@ -128,24 +130,44 @@ function estadoPadrao(){ return {versao:1,sequencia:0,perfil:'Administrador',con
 var estado;
 try{ estado = JSON.parse(localStorage.getItem(CHAVE)) || estadoPadrao(); }catch(e){ estado = estadoPadrao(); }
 if(!estado.inspecoes) estado = estadoPadrao();
+// Compatibilidade: inspeções salvas no formato antigo (muda dentro da amostra
+// geral) ganham a lista própria de muda sem apagar os dados antigos.
+estado.inspecoes.forEach(function(i){ C.migrarMuda(i); });
 var tela = 'inspecoes'; // inspecoes | 1..8
 var amostraAtual = 0;
+var mudaAtual = 0;
 var filtros = {de:'',ate:'',setor:'',lote:'',talhao:'',variedade:''};
 
 function atual(){ return estado.inspecoes.find(function(i){return i.id===estado.atualId;}) || null; }
 function somenteLeitura(){ var i=atual(); return estado.perfil==='Consulta gerencial' || (i && i.status==='finalizada'); }
 
 var salvarTimer=null;
+var ultimoSalvamento=null;
+function gravarEstado(){
+  try{ localStorage.setItem(CHAVE,JSON.stringify(estado));
+    ultimoSalvamento=new Date();
+    var txt='💾 Salvo automaticamente às '+ultimoSalvamento.toLocaleTimeString('pt-BR');
+    document.getElementById('estado-salvo').textContent=txt;
+    var elMuda=document.getElementById('muda-salvo');
+    if(elMuda) elMuda.textContent=txt;
+    return true;
+  }catch(e){
+    document.getElementById('estado-salvo').textContent='⚠️ Não foi possível salvar (memória do aparelho cheia?). Exporte o JSON agora.';
+    var elMuda2=document.getElementById('muda-salvo');
+    if(elMuda2) elMuda2.textContent='⚠️ Não foi possível salvar automaticamente (memória cheia?). Exporte o JSON agora.';
+    alert('Não foi possível salvar no aparelho (memória cheia, provavelmente por fotos). Exporte o JSON de backup e exclua fotos/inspeções antigas.');
+    return false;
+  }
+}
 function salvar(aviso){
   clearTimeout(salvarTimer);
-  salvarTimer=setTimeout(function(){
-    try{ localStorage.setItem(CHAVE,JSON.stringify(estado));
-      document.getElementById('estado-salvo').textContent='💾 Salvo neste aparelho às '+new Date().toLocaleTimeString('pt-BR');
-    }catch(e){
-      document.getElementById('estado-salvo').textContent='⚠️ Não foi possível salvar (memória do aparelho cheia?). Exporte o JSON agora.';
-      alert('Não foi possível salvar no aparelho (memória cheia, provavelmente por fotos). Exporte o JSON de backup e exclua fotos/inspeções antigas.');
-    }
-  }, aviso?0:250);
+  salvarTimer=setTimeout(gravarEstado, aviso?0:250);
+}
+// Salvamento imediato, a cada alteração (Módulo 2 — Muda): sem botão salvar.
+function salvarImediato(inspecao){
+  clearTimeout(salvarTimer);
+  if(inspecao) inspecao.atualizadaEm=new Date().toISOString();
+  return gravarEstado();
 }
 function tocar(inspecao){ if(inspecao) inspecao.atualizadaEm=new Date().toISOString(); salvar(); }
 function registrar(inspecao,acao){ inspecao.historico=inspecao.historico||[]; inspecao.historico.push({quando:new Date().toISOString(),acao:acao}); }
@@ -206,7 +228,7 @@ function renderInspecoes(el){
       return '<div class="item-inspecao '+(i.id===estado.atualId?'atual':'')+'"><div><strong>'+esc(i.numero)+'</strong> '+
         '<span class="selo '+i.status+'">'+(i.status==='finalizada'?'FINALIZADA':'RASCUNHO')+'</span> '+seloClassificacao(r.classificacaoGeral)+
         '<div class="ajuda" style="margin:4px 0 0">'+dataBR(id.data)+' • Setor '+esc(id.setor||'—')+' • Lote '+esc(id.lote||'—')+
-        ' • Talhão '+esc(id.talhao||'—')+' • '+esc(id.variedade||'variedade não informada')+' • '+(i.amostras||[]).length+' amostra(s), '+(i.fotos||[]).length+' foto(s)</div></div>'+
+        ' • Talhão '+esc(id.talhao||'—')+' • '+esc(id.variedade||'variedade não informada')+' • '+(i.amostras||[]).length+' amostra(s), '+((i.mudaAmostras||[]).length)+' de muda, '+(i.fotos||[]).length+' foto(s)</div></div>'+
         '<div class="linha-botoes" style="margin:0"><button class="acao" data-abrir="'+i.id+'">Abrir</button>'+
         '<button class="perigo" data-excluir="'+i.id+'">Excluir</button></div></div>';
     }).join('')+'</div>':'<p>Nenhuma inspeção ainda. Toque em <strong>Nova inspeção</strong> para começar.</p>')+
@@ -221,13 +243,13 @@ function renderInspecoes(el){
   document.getElementById('nova').onclick=function(){
     estado.sequencia=(estado.sequencia||0)+1;
     var numero='AG-'+new Date().getFullYear()+'-'+String(estado.sequencia).padStart(4,'0');
-    var i=inspecaoVazia(numero); estado.inspecoes.push(i); estado.atualId=i.id; amostraAtual=0; tela='1'; salvar(true); render();
+    var i=inspecaoVazia(numero); estado.inspecoes.push(i); estado.atualId=i.id; amostraAtual=0; mudaAtual=0; tela='1'; salvar(true); render();
   };
   document.getElementById('exportar').onclick=exportarJSON;
   document.getElementById('importar').onchange=importarJSON;
   var cfg=document.getElementById('cfg-denominador');
   if(cfg) cfg.onchange=function(){ estado.config.denominadorTolete=cfg.value; salvar(true); render(); };
-  el.querySelectorAll('[data-abrir]').forEach(function(b){ b.onclick=function(){ estado.atualId=b.dataset.abrir; amostraAtual=0; tela='1'; salvar(true); render(); }; });
+  el.querySelectorAll('[data-abrir]').forEach(function(b){ b.onclick=function(){ estado.atualId=b.dataset.abrir; amostraAtual=0; mudaAtual=0; tela='1'; salvar(true); render(); }; });
   el.querySelectorAll('[data-excluir]').forEach(function(b){ b.onclick=function(){
     var i=estado.inspecoes.find(function(x){return x.id===b.dataset.excluir;});
     if(!confirm('Excluir a inspeção '+i.numero+' deste aparelho? Essa ação não tem desfazer. Exporte o backup antes se precisar guardar.')) return;
@@ -248,6 +270,7 @@ function importarJSON(ev){
     if(!dados || !Array.isArray(dados.inspecoes)) throw new Error('formato');
     var novas=0,atualizadas=0;
     dados.inspecoes.forEach(function(imp){
+      C.migrarMuda(imp);
       var existente=estado.inspecoes.find(function(x){return x.id===imp.id;});
       if(!existente){ estado.inspecoes.push(imp); novas++; }
       else if(String(imp.atualizadaEm)>String(existente.atualizadaEm)){
@@ -313,14 +336,6 @@ function pegarGPS(cb){
 
 /* ---------- Módulos 2 a 5: por amostra ---------- */
 var SECOES={
- '2':{chave:'muda',titulo:'2. Procedência e Qualidade da Muda (TCPM)',campos:[
-   {chave:'altura',rotulo:'Altura',unidade:'cm',tipo:'number'},
-   {chave:'diametro',rotulo:'Diâmetro dos colmos',unidade:'mm',tipo:'number',padrao:'16 a 32 mm'},
-   {chave:'totalGemas',rotulo:'Total de gemas avaliadas',unidade:'gemas',tipo:'number'},
-   {chave:'viaveis',rotulo:'Gemas viáveis',unidade:'gemas',tipo:'number',padrao:'mín. 80% do total'},
-   {chave:'brocadas',rotulo:'Gemas brocadas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
-   {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
-   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}]},
  '3':{chave:'sulcacao',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',campos:[
    {chave:'profundidade',rotulo:'Profundidade da sulcação',unidade:'cm',tipo:'number',padrao:'15 a 25 cm'},
    {chave:'cobricao',rotulo:'Camada de solo sobre a cana',unidade:'cm',tipo:'number',padrao:'5 a 12 cm'},
@@ -359,6 +374,133 @@ function resultadoAmostraHTML(i,amostra,chaveSecao){
   }).join('');
   return '<h3>Resultado desta amostra</h3><div class="rolagem"><table><tr><th>Indicador</th><th>Padrão</th><th>Valor</th><th>Situação</th></tr>'+linhas+'</table></div>';
 }
+/* ---------- Módulo 2: Muda (TCPM) — até 50 amostras, salva ao preencher ---------- */
+var CAMPOS_MUDA_UI=[
+ {chave:'altura',rotulo:'Altura',unidade:'cm',tipo:'number'},
+ {chave:'diametro',rotulo:'Diâmetro dos colmos',unidade:'mm',tipo:'number',padrao:'16 a 32 mm'},
+ {chave:'totalGemas',rotulo:'Total de gemas avaliadas',unidade:'gemas',tipo:'number'},
+ {chave:'viaveis',rotulo:'Gemas viáveis',unidade:'gemas',tipo:'number',padrao:'mín. 80% do total'},
+ {chave:'brocadas',rotulo:'Gemas brocadas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
+ {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
+ {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}
+];
+function proximoCodigoMuda(i){
+  var usados={}; (i.mudaAmostras||[]).forEach(function(a){ usados[String(a.codigo||'').toUpperCase()]=1; });
+  var n=(i.mudaAmostras||[]).length+1, codigo;
+  do{ codigo='M'+String(n).padStart(2,'0'); n++; }while(usados[codigo]);
+  return codigo;
+}
+function celulaPctMuda(valor,min,max){
+  if(valor===null||valor===undefined) return '—';
+  var s=C.statusValor(valor,min,max);
+  return '<span class="st-'+s+'">'+fmt(valor,1)+'%</span>';
+}
+function linhasMudaHTML(i){
+  if(!i.mudaAmostras.length) return '<tr><td colspan="9">Nenhuma amostra de muda ainda. Toque em <strong>Adicionar amostra de muda</strong>.</td></tr>';
+  var leitura=somenteLeitura();
+  return i.mudaAmostras.map(function(a,idx){
+    var p=C.percentuaisMuda(a);
+    return '<tr'+(idx===mudaAtual?' style="background:#f0fdf4"':'')+'><td><strong>'+esc(a.codigo||('Muda '+(idx+1)))+'</strong></td>'+
+     '<td>'+esc(a.altura||'—')+'</td><td>'+esc(a.diametro||'—')+'</td><td>'+esc(a.totalGemas||'—')+'</td>'+
+     '<td>'+celulaPctMuda(p.viaveisPct,80,null)+'</td><td>'+celulaPctMuda(p.brocadasPct,null,10)+'</td>'+
+     '<td>'+celulaPctMuda(p.intumescidasPct,null,10)+'</td><td>'+esc(a.observacoes||'—')+'</td>'+
+     '<td><button class="secundario" data-muda-editar="'+idx+'">Editar</button> '+
+     '<button class="secundario" data-muda-duplicar="'+idx+'" '+(leitura||!C.podeAdicionarMuda(i)?'disabled':'')+'>Duplicar</button> '+
+     '<button class="perigo" data-muda-excluir="'+idx+'" '+(leitura?'disabled':'')+'>Excluir</button></td></tr>';
+  }).join('');
+}
+function resumoMudaHTML(i){
+  var r=C.resumoMuda(i);
+  var linhas=r.porIndicador.map(function(s){
+    var ind=C.INDICADORES.find(function(x){return x.id===s.id;});
+    return '<tr><td>'+esc(s.nome)+'</td><td>'+esc(C.padraoTexto(ind))+'</td><td>'+s.n+'</td>'+
+     '<td>'+fmt(s.media)+'</td><td>'+fmt(s.menor)+'</td><td>'+fmt(s.maior)+'</td>'+
+     '<td>'+s.dentro+'</td><td>'+s.abaixo+'</td><td>'+s.acima+'</td>'+
+     '<td>'+(s.conformidade===null?'—':fmt(s.conformidade,1)+'%')+'</td></tr>';
+  }).join('');
+  return '<h3>Médias e conformidade do módulo (todas as amostras de muda) '+seloClassificacao(r.classificacao)+'</h3>'+
+   '<p class="ajuda">Conformidade do módulo: <strong>'+(r.conformidade===null?'sem dados':fmt(r.conformidade,1)+'%')+
+   '</strong> • '+r.total+' amostra(s) de muda • '+r.naoConformidades+' não conformidade(s). '+
+   'Amostra/indicador sem dado não entra na média nem é classificado.</p>'+
+   '<div class="rolagem"><table><tr><th>Indicador</th><th>Padrão</th><th>n</th><th>Média</th><th>Menor</th><th>Maior</th>'+
+   '<th>Dentro</th><th>Abaixo</th><th>Acima</th><th>Conformidade</th></tr>'+linhas+'</table></div>';
+}
+function renderMuda(el,i){
+  C.migrarMuda(i);
+  if(mudaAtual>=i.mudaAmostras.length) mudaAtual=Math.max(0,i.mudaAmostras.length-1);
+  var leitura=somenteLeitura();
+  var cheia=!C.podeAdicionarMuda(i);
+  var amostra=i.mudaAmostras[mudaAtual]||null;
+  el.innerHTML='<div class="cartao"><h2>2. Procedência e Qualidade da Muda (TCPM)</h2>'+cabecalhoInspecao(i)+
+   '<p class="ajuda">Até '+MAX_MUDA+' amostras de muda por inspeção ('+i.mudaAmostras.length+' de '+MAX_MUDA+' agora). '+
+   'Preencha os campos e a amostra <strong>salva automaticamente na hora</strong>, sem botão salvar. Preenchimento parcial é permitido.</p>'+
+   '<p class="ajuda" id="muda-salvo" aria-live="polite">'+
+   (ultimoSalvamento?'💾 Salvo automaticamente às '+ultimoSalvamento.toLocaleTimeString('pt-BR')
+                    :'💾 Salvamento automático ligado — ao preencher, salva na hora neste aparelho.')+'</p>'+
+   (cheia?'<div class="aviso">⚠️ Limite de '+MAX_MUDA+' amostras de muda atingido nesta inspeção. '+
+     'Para cadastrar outra, exclua uma amostra ou crie uma nova inspeção. Nenhuma amostra foi apagada automaticamente.</div>':'')+
+   '<div class="linha-botoes"><button class="acao" id="add-muda" '+(leitura||cheia?'disabled':'')+'>➕ Adicionar amostra de muda</button></div>'+
+   '<div class="rolagem"><table><tr><th>Código</th><th>Altura (cm)</th><th>Diâmetro (mm)</th><th>Total gemas</th>'+
+   '<th>Viáveis</th><th>Brocadas</th><th>Intumescidas</th><th>Observações</th><th>Ações</th></tr>'+
+   '<tbody id="muda-linhas">'+linhasMudaHTML(i)+'</tbody></table></div>'+
+   (amostra
+     ? '<h3 id="muda-form-titulo">Preencher amostra '+esc(amostra.codigo||('Muda '+(mudaAtual+1)))+'</h3>'+
+       '<fieldset '+(leitura?'disabled':'')+'><div class="grade">'+
+       campoHTML('muda-amostra',{chave:'codigo',rotulo:'Código da amostra'},amostra.codigo)+
+       CAMPOS_MUDA_UI.map(function(c){return campoHTML('muda',c,amostra[c.chave]);}).join('')+
+       '</div></fieldset><div id="resultado-muda">'+resultadoAmostraHTML(i,{muda:amostra},'muda')+'</div>'
+     : '<p>Nenhuma amostra selecionada. Adicione uma amostra de muda para preencher.</p>')+
+   '<div id="resumo-muda">'+resumoMudaHTML(i)+'</div></div>';
+
+  function atualizarParcial(){
+    // Atualiza lista, percentuais e resumo sem recarregar a tela (não perde o foco).
+    document.getElementById('muda-linhas').innerHTML=linhasMudaHTML(i);
+    ligarBotoesMuda();
+    var res=document.getElementById('resultado-muda');
+    if(res&&amostra) res.innerHTML=resultadoAmostraHTML(i,{muda:amostra},'muda');
+    document.getElementById('resumo-muda').innerHTML=resumoMudaHTML(i);
+    var tit=document.getElementById('muda-form-titulo');
+    if(tit&&amostra) tit.textContent='Preencher amostra '+(amostra.codigo||('Muda '+(mudaAtual+1)));
+  }
+  function ligarBotoesMuda(){
+    el.querySelectorAll('[data-muda-editar]').forEach(function(b){ b.onclick=function(){
+      mudaAtual=Number(b.dataset.mudaEditar); render();
+      var tit=document.getElementById('muda-form-titulo');
+      if(tit&&tit.scrollIntoView) tit.scrollIntoView({behavior:'smooth',block:'start'});
+    };});
+    el.querySelectorAll('[data-muda-duplicar]').forEach(function(b){ b.onclick=function(){
+      if(!C.podeAdicionarMuda(i)){ alert('Limite de '+MAX_MUDA+' amostras de muda atingido nesta inspeção.'); return; }
+      var copia=JSON.parse(JSON.stringify(i.mudaAmostras[Number(b.dataset.mudaDuplicar)]));
+      copia.id=uid(); copia.codigo=(copia.codigo||'Muda')+' (cópia)';
+      i.mudaAmostras.push(copia); mudaAtual=i.mudaAmostras.length-1;
+      salvarImediato(i); render();
+    };});
+    el.querySelectorAll('[data-muda-excluir]').forEach(function(b){ b.onclick=function(){
+      var a=i.mudaAmostras[Number(b.dataset.mudaExcluir)];
+      if(!confirm('Excluir a amostra de muda '+(a.codigo||'')+' desta inspeção?')) return;
+      i.mudaAmostras.splice(Number(b.dataset.mudaExcluir),1);
+      if(mudaAtual>=i.mudaAmostras.length) mudaAtual=Math.max(0,i.mudaAmostras.length-1);
+      salvarImediato(i); render();
+    };});
+  }
+  ligarBotoesMuda();
+  var add=document.getElementById('add-muda');
+  if(add) add.onclick=function(){
+    if(!C.podeAdicionarMuda(i)){ alert('Limite de '+MAX_MUDA+' amostras de muda atingido nesta inspeção.'); return; }
+    i.mudaAmostras.push(Object.assign(C.amostraMudaVazia(proximoCodigoMuda(i)),{id:uid()}));
+    mudaAtual=i.mudaAmostras.length-1;
+    salvarImediato(i); render();
+    var campo=document.getElementById('muda-altura');
+    if(campo&&campo.focus) campo.focus();
+  };
+  if(amostra){
+    var codigoEl=el.querySelector('#muda-amostra-codigo');
+    if(codigoEl) codigoEl.addEventListener('input',function(){
+      amostra.codigo=codigoEl.value; salvarImediato(i); atualizarParcial();
+    });
+    ligarCampos(el,amostra,function(){ salvarImediato(i); atualizarParcial(); });
+  }
+}
 function renderSecao(el,i,telaAtual){
   var sec=SECOES[telaAtual];
   if(amostraAtual>=i.amostras.length) amostraAtual=Math.max(0,i.amostras.length-1);
@@ -393,11 +535,11 @@ function tabelaEstatisticas(i){
 function renderAmostras(el,i){
   var leitura=somenteLeitura();
   el.innerHTML='<div class="cartao"><h2>6. Dados das Amostras</h2>'+cabecalhoInspecao(i)+
-   '<p class="ajuda">Até '+MAX_AMOSTRAS+' amostras por inspeção. Cada amostra guarda os módulos 2 a 5. Salvamento automático.</p>'+
+   '<p class="ajuda">Até '+MAX_AMOSTRAS+' amostras por inspeção (módulos 3 a 5). A Muda (módulo 2) tem lista própria, também até '+MAX_MUDA+' amostras ('+((i.mudaAmostras||[]).length)+' agora). Salvamento automático.</p>'+
    '<div class="linha-botoes"><button class="acao" id="add-amostra" '+(leitura||i.amostras.length>=MAX_AMOSTRAS?'disabled':'')+'>➕ Adicionar amostra</button></div>'+
-   '<div class="rolagem"><table><tr><th>Código</th><th>Muda: diâm. (mm)</th><th>Sulcação: prof. (cm)</th><th>Tolete: compr. (cm)</th><th>Distrib.: gemas viáveis/m</th><th>Ações</th></tr>'+
+   '<div class="rolagem"><table><tr><th>Código</th><th>Sulcação: prof. (cm)</th><th>Tolete: compr. (cm)</th><th>Distrib.: gemas viáveis/m</th><th>Ações</th></tr>'+
    i.amostras.map(function(a,idx){
-     return '<tr><td><strong>'+esc(a.codigo||('Amostra '+(idx+1)))+'</strong></td><td>'+esc(a.muda.diametro||'—')+'</td><td>'+esc(a.sulcacao.profundidade||'—')+
+     return '<tr><td><strong>'+esc(a.codigo||('Amostra '+(idx+1)))+'</strong></td><td>'+esc(a.sulcacao.profundidade||'—')+
       '</td><td>'+esc(a.tolete.comprimento||'—')+'</td><td>'+esc(a.distribuicao.viaveisMetro||'—')+'</td>'+
       '<td><button class="secundario" data-editar="'+idx+'">Editar</button> '+
       '<button class="secundario" data-duplicar="'+idx+'" '+(leitura||i.amostras.length>=MAX_AMOSTRAS?'disabled':'')+'>Duplicar</button> '+
@@ -409,7 +551,7 @@ function renderAmostras(el,i){
     i.amostras.push(amostraVazia('A'+String(i.amostras.length+1).padStart(2,'0')));
     amostraAtual=i.amostras.length-1; tocar(i); render();
   };
-  el.querySelectorAll('[data-editar]').forEach(function(b){ b.onclick=function(){ amostraAtual=Number(b.dataset.editar); tela='2'; render(); }; });
+  el.querySelectorAll('[data-editar]').forEach(function(b){ b.onclick=function(){ amostraAtual=Number(b.dataset.editar); tela='3'; render(); }; });
   el.querySelectorAll('[data-duplicar]').forEach(function(b){ b.onclick=function(){
     var copia=JSON.parse(JSON.stringify(i.amostras[Number(b.dataset.duplicar)]));
     copia.id=uid(); copia.codigo=(copia.codigo||'Amostra')+' (cópia)';
@@ -449,7 +591,8 @@ function renderFotos(el,i){
       ['1. Identificação','2. Muda (TCPM)','3. Sulcação e Cobrição','4. Tolete','5. Distribuição','6. Amostras','Geral'].map(function(m){
         return '<option '+(f.modulo===m?'selected':'')+'>'+m+'</option>';}).join('')+'</select>'+
       '<select data-foto="'+idx+'" data-campo-foto="amostra" '+(leitura?'disabled':'')+'><option value="">Amostra…</option>'+
-      i.amostras.map(function(a){return '<option '+(f.amostra===a.codigo?'selected':'')+'>'+esc(a.codigo)+'</option>';}).join('')+'</select>'+
+      i.amostras.map(function(a){return '<option '+(f.amostra===a.codigo?'selected':'')+'>'+esc(a.codigo)+'</option>';}).join('')+
+      (i.mudaAmostras||[]).map(function(a){return '<option '+(f.amostra===a.codigo?'selected':'')+'>'+esc(a.codigo)+'</option>';}).join('')+'</select>'+
       '<div class="ajuda" style="margin:0">Talhão '+esc(f.talhao||i.identificacao.talhao||'—')+' • '+dataBR(f.data)+' '+(f.gps?'• 📍 '+esc(f.gps):'')+'</div>'+
       '<div class="linha-botoes" style="margin:0"><button class="secundario" data-gps-foto="'+idx+'" '+(leitura?'disabled':'')+'>📍 GPS</button>'+
       '<button class="perigo" data-excluir-foto="'+idx+'" '+(leitura?'disabled':'')+'>Excluir</button></div></div></div>';
@@ -538,7 +681,7 @@ function renderDashboard(el,i){
 
    '<div class="cartao"><h2>Inspeção atual — '+esc(i.numero)+' '+seloClassificacao(r.classificacaoGeral)+'</h2>'+
    '<p class="ajuda">Conformidade geral: <strong>'+(r.conformidadeGeral===null?'sem dados':fmt(r.conformidadeGeral,1)+'%')+
-   '</strong> (média dos indicadores, pesos iguais) • '+r.totalAmostras+' amostra(s) • '+r.naoConformidades+' não conformidade(s)</p>'+
+   '</strong> (média dos indicadores, pesos iguais) • '+r.totalAmostras+' amostra(s) • '+r.totalMudaAmostras+' amostra(s) de muda • '+r.naoConformidades+' não conformidade(s)</p>'+
    Object.keys(C.MODULOS).map(function(m){ return barraHTML(C.MODULOS[m],r.porModulo[m].conformidade); }).join('')+'</div>'+
 
    '<div class="cartao"><h2>Comparativo entre talhões</h2>'+
@@ -616,7 +759,7 @@ function compartilharResumo(i,r){
   var id=i.identificacao||{};
   var texto='AGROCHECK '+i.numero+' — '+dataBR(id.data)+' — Setor '+(id.setor||'—')+', Lote '+(id.lote||'—')+', Talhão '+(id.talhao||'—')+
     '\nConformidade geral: '+(r.conformidadeGeral===null?'sem dados':fmt(r.conformidadeGeral,1)+'% ('+(r.classificacaoGeral?r.classificacaoGeral.rotulo:'')+')')+
-    '\nAmostras: '+r.totalAmostras+' • Não conformidades: '+r.naoConformidades;
+    '\nAmostras: '+r.totalAmostras+' • Amostras de muda: '+r.totalMudaAmostras+' • Não conformidades: '+r.naoConformidades;
   if(navigator.share){ navigator.share({title:'AGROCHECK '+i.numero,text:texto}).catch(function(){}); }
   else if(navigator.clipboard){ navigator.clipboard.writeText(texto).then(function(){ alert('Resumo copiado. Cole onde quiser enviar.'); }); }
   else alert(texto);
@@ -660,8 +803,14 @@ function montarRelatorio(i){
       :'<p>Sem fotografias nesta inspeção.</p>')+
    (id.observacoes?'<p><strong>Observações:</strong> '+esc(id.observacoes)+'</p>':'')+
    '<div class="quebra"></div><h2>Amostras e indicadores</h2>'+tabelaEstatisticas(i)+
-   '<h2>Amostras registradas ('+i.amostras.length+')</h2><table><tr><th>Código</th><th>Muda diâm. (mm)</th><th>Sulcação prof. (cm)</th><th>Cobrição (cm)</th><th>Paralelismo (m)</th><th>Tolete compr. (cm)</th><th>Gemas viáveis/m</th><th>t/ha</th></tr>'+
-   i.amostras.map(function(a){ return '<tr><td>'+esc(a.codigo||'—')+'</td><td>'+esc(a.muda.diametro||'—')+'</td><td>'+esc(a.sulcacao.profundidade||'—')+
+   '<h2>Amostras de muda — TCPM ('+((i.mudaAmostras||[]).length)+' de '+MAX_MUDA+')</h2>'+
+   '<table><tr><th>Código</th><th>Altura (cm)</th><th>Diâmetro (mm)</th><th>Total gemas</th><th>Viáveis</th><th>Brocadas</th><th>Intumescidas</th><th>Observações</th></tr>'+
+   (i.mudaAmostras||[]).map(function(a){ var p=C.percentuaisMuda(a);
+     return '<tr><td>'+esc(a.codigo||'—')+'</td><td>'+esc(a.altura||'—')+'</td><td>'+esc(a.diametro||'—')+'</td><td>'+esc(a.totalGemas||'—')+
+      '</td><td>'+(p.viaveisPct===null?'—':fmt(p.viaveisPct,1)+'%')+'</td><td>'+(p.brocadasPct===null?'—':fmt(p.brocadasPct,1)+'%')+
+      '</td><td>'+(p.intumescidasPct===null?'—':fmt(p.intumescidasPct,1)+'%')+'</td><td>'+esc(a.observacoes||'—')+'</td></tr>'; }).join('')+'</table>'+
+   '<h2>Amostras registradas — módulos 3 a 5 ('+i.amostras.length+')</h2><table><tr><th>Código</th><th>Sulcação prof. (cm)</th><th>Cobrição (cm)</th><th>Paralelismo (m)</th><th>Tolete compr. (cm)</th><th>Gemas viáveis/m</th><th>t/ha</th></tr>'+
+   i.amostras.map(function(a){ return '<tr><td>'+esc(a.codigo||'—')+'</td><td>'+esc(a.sulcacao.profundidade||'—')+
      '</td><td>'+esc(a.sulcacao.cobricao||'—')+'</td><td>'+esc(a.sulcacao.paralelismo||'—')+'</td><td>'+esc(a.tolete.comprimento||'—')+
      '</td><td>'+esc(a.distribuicao.viaveisMetro||'—')+'</td><td>'+esc(a.distribuicao.tonHa||'—')+'</td></tr>'; }).join('')+'</table>'+
    '<p>Classificação: ÓTIMO 90–100% • BOM 70–&lt;90% • REGULAR 50–&lt;70% • RUIM abaixo de 50%. Conformidade geral = média dos indicadores com dados, pesos iguais.</p>'+
@@ -677,6 +826,7 @@ function render(){
   var i=atual();
   if(tela==='inspecoes' || !i){ tela='inspecoes'; renderMenu(); renderInspecoes(el); return; }
   if(tela==='1') renderIdentificacao(el,i);
+  else if(tela==='2') renderMuda(el,i);
   else if(SECOES[tela]) renderSecao(el,i,tela);
   else if(tela==='6') renderAmostras(el,i);
   else if(tela==='7') renderFotos(el,i);
