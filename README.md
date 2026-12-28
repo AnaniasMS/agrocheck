@@ -29,6 +29,11 @@ raiz do repositório e ativar o Pages na branch principal.
    viáveis na muda — removido a pedido; valores antigos já guardados não
    são apagados, mas não são exibidos nem usados); percentuais automáticos
    por amostra e médias/conformidade do módulo sobre todas as amostras.
+   Botão **“💾 Salvar amostra”** após os campos: salva na hora (o salvamento
+   automático ao digitar continua), mostra “Amostra salva às HH:MM:SS”,
+   prepara a próxima amostra em branco (código automático, até 50; amostra
+   atual vazia ou limite atingido não cria nova) e volta o foco para o
+   campo **Altura**, pronto para a próxima.
 3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
    próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
    paralelismo 1,50–1,70 m, projeto de sulcação sim/não, observações.
@@ -42,7 +47,7 @@ raiz do repositório e ativar o Pages na branch principal.
 
    Nos módulos 2 a 5 (e também na Identificação, nas Fotos e nos
    responsáveis do relatório), o campo **salva automaticamente assim que é
-   preenchido** — sem botão salvar, com indicação “💾 Salvo automaticamente
+   preenchido**, com indicação “💾 Salvo automaticamente
    às HH:MM:SS”. Contador “X de 50”, limite honesto (nada é apagado ao
    atingir 50) e preenchimento parcial permitido; indicador sem dados não
    entra na média nem é classificado. Inspeções antigas, com as seções

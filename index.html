@@ -29,6 +29,8 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .campo .unidade{color:var(--cinza);font-weight:400}
 .padrao{font-size:.78rem;color:var(--cinza);margin-top:3px}
 button.acao{background:var(--verde);color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600}
+button.salvar-amostra{padding:15px 26px;font-size:1.08rem;border-radius:12px;box-shadow:0 2px 8px rgba(20,83,45,.35)}
+.confirmacao-salva{font-weight:700;color:var(--verde-escuro);align-self:center}
 button.secundario{background:#fff;color:var(--verde-escuro);border:1px solid var(--verde-escuro);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.95rem}
 button.perigo{background:#fff;color:var(--vermelho);border:1px solid var(--vermelho);padding:8px 12px;border-radius:9px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -473,7 +475,10 @@ function renderModuloAmostras(el,i,modulo){
   var amostra=lista[atualPorModulo[modulo]]||null;
   el.innerHTML='<div class="cartao"><h2>'+ui.titulo+'</h2>'+cabecalhoInspecao(i)+
    '<p class="ajuda">Até '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' por inspeção ('+lista.length+' de '+MAX_AMOSTRAS+' agora). '+
-   'Preencha os campos e a amostra <strong>salva automaticamente na hora</strong>, sem botão salvar. Preenchimento parcial é permitido.</p>'+
+   (modulo==='muda'
+     ? 'Preencha os campos (salva automaticamente ao digitar) e toque em <strong>💾 Salvar amostra</strong>: confirma o salvamento, '+
+       'prepara a próxima amostra em branco e volta o foco para a <strong>Altura</strong>. Preenchimento parcial é permitido.</p>'
+     : 'Preencha os campos e a amostra <strong>salva automaticamente na hora</strong>, sem botão salvar. Preenchimento parcial é permitido.</p>')+
    textoSalvoHTML(modulo)+
    (cheia?'<div class="aviso">⚠️ Limite de '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' atingido nesta inspeção. '+
      'Para cadastrar outra, exclua uma amostra ou crie uma nova inspeção. Nenhuma amostra foi apagada automaticamente.</div>':'')+
@@ -485,7 +490,12 @@ function renderModuloAmostras(el,i,modulo){
        '<fieldset '+(leitura?'disabled':'')+'><div class="grade">'+
        campoHTML(modulo+'-amostra',{chave:'codigo',rotulo:'Código da amostra'},amostra.codigo)+
        ui.campos.map(function(c){return campoHTML(modulo,c,amostra[c.chave]);}).join('')+
-       '</div></fieldset><div id="resultado-'+modulo+'">'+resultadoAmostraHTML(amostra,modulo)+'</div>'
+       '</div></fieldset>'+
+       (modulo==='muda'
+         ? '<div class="linha-botoes"><button type="button" class="acao salvar-amostra" id="salvar-muda" '+(leitura?'disabled':'')+
+           '>💾 Salvar amostra</button><span class="confirmacao-salva" id="muda-salva-confirmacao" aria-live="polite"></span></div>'
+         : '')+
+       '<div id="resultado-'+modulo+'">'+resultadoAmostraHTML(amostra,modulo)+'</div>'
      : '<p>Nenhuma amostra selecionada. Adicione uma '+ui.nomeAmostra+' para preencher.</p>')+
    '<div id="resumo-'+modulo+'">'+resumoModuloHTML(i,modulo)+'</div></div>';
 
@@ -529,6 +539,42 @@ function renderModuloAmostras(el,i,modulo){
     salvarImediato(i); render();
     var campo=document.getElementById(modulo+'-'+ui.campos[0].chave);
     if(campo&&campo.focus) campo.focus();
+  };
+  // Modulo 02 (Muda): botao "Salvar amostra" apos os campos. Salva na hora
+  // (o autosave ao digitar continua), confirma com horario, prepara a
+  // proxima amostra em branco e volta o foco para a Altura.
+  var salvarMuda=document.getElementById('salvar-muda');
+  if(salvarMuda&&amostra) salvarMuda.onclick=function(){
+    if(somenteLeitura()) return;
+    if(!salvarImediato(i)) return; // memoria cheia: nao promete salvamento
+    var hora=(ultimoSalvamento||new Date()).toLocaleTimeString('pt-BR');
+    var confirmacao='✅ Amostra salva às '+hora+'.';
+    function focarAltura(){
+      var campo=document.getElementById('muda-altura');
+      if(!campo||!campo.focus) return;
+      try{ campo.focus({preventScroll:false}); }catch(e){ campo.focus(); }
+    }
+    function avisar(texto){
+      var elConf=document.getElementById('muda-salva-confirmacao');
+      if(elConf) elConf.textContent=texto;
+    }
+    if(!C.temDadosModulo('muda',amostra)){
+      // Totalmente vazia: so salva e avisa, sem criar outra vazia duplicada.
+      avisar(confirmacao+' Esta amostra ainda está em branco, por isso nenhuma nova foi criada — preencha a altura.');
+      focarAltura();
+      return;
+    }
+    if(!C.podeAdicionarAmostra(i,'muda')){
+      avisar(confirmacao+' Limite de '+MAX_AMOSTRAS+' amostras de muda atingido: nenhuma nova foi criada.');
+      focarAltura();
+      return;
+    }
+    var nova=Object.assign(C.amostraModuloVazia('muda',proximoCodigo(i,'muda')),{id:uid()});
+    lista.push(nova);
+    atualPorModulo.muda=lista.length-1;
+    salvarImediato(i); render();
+    avisar(confirmacao+' Nova amostra '+nova.codigo+' pronta — preencha a altura.');
+    focarAltura();
   };
   if(amostra) ligarCampos(el,amostra,function(){ salvarImediato(i); atualizarParcial(); });
 }
