@@ -42,7 +42,9 @@
 
   // Modulo 02 (Muda/TCPM): lista propria de amostras, ate 50 por inspecao.
   var MAX_AMOSTRAS_MUDA = 50;
-  var CAMPOS_MUDA = ['altura', 'diametro', 'totalGemas', 'viaveis', 'brocadas', 'intumescidas', 'observacoes'];
+  // Sem 'viaveis': campo "Gemas viaveis" removido do Modulo 02 a pedido.
+  // Valores antigos ja salvos nao sao apagados nem exibidos/usados (ver migracao).
+  var CAMPOS_MUDA = ['altura', 'diametro', 'totalGemas', 'brocadas', 'intumescidas', 'observacoes'];
   function amostraMudaVazia(codigo, id) {
     var a = { id: id || '', codigo: codigo || '' };
     CAMPOS_MUDA.forEach(function (c) { a[c] = ''; });
@@ -50,7 +52,9 @@
   }
   function temDadosMuda(muda) {
     if (!muda) return false;
-    return CAMPOS_MUDA.some(function (c) {
+    // 'viaveis' legado conta so para nao perder amostra antiga na migracao;
+    // nao e exibido nem entra em percentual/conformidade.
+    return CAMPOS_MUDA.concat(['viaveis']).some(function (c) {
       return muda[c] !== null && muda[c] !== undefined && String(muda[c]).trim() !== '';
     });
   }
@@ -62,7 +66,6 @@
   function percentuaisMuda(amostra) {
     var a = amostra || {};
     return {
-      viaveisPct: pct(a.viaveis, a.totalGemas),
       brocadasPct: pct(a.brocadas, a.totalGemas),
       intumescidasPct: pct(a.intumescidas, a.totalGemas)
     };
@@ -80,6 +83,9 @@
         CAMPOS_MUDA.forEach(function (c) {
           if (a.muda[c] !== null && a.muda[c] !== undefined) nova[c] = a.muda[c];
         });
+        // Preserva o valor antigo de gemas viaveis no armazenamento,
+        // sem exibir nem usar (campo removido do Modulo 02).
+        if (a.muda.viaveis !== null && a.muda.viaveis !== undefined) nova.viaveis = a.muda.viaveis;
         return nova;
       });
     } else {
@@ -183,8 +189,6 @@
   var INDICADORES = [
     { id: 'muda.diametro', modulo: 'muda', nome: 'Diâmetro dos colmos', unidade: 'mm', min: 16, max: 32,
       valor: function (a) { return num(a.muda && a.muda.diametro); } },
-    { id: 'muda.viaveisPct', modulo: 'muda', nome: 'Gemas viáveis', unidade: '%', min: 80, max: null,
-      valor: function (a) { return pct(a.muda && a.muda.viaveis, a.muda && a.muda.totalGemas); } },
     { id: 'muda.brocadasPct', modulo: 'muda', nome: 'Gemas brocadas', unidade: '%', min: null, max: 10,
       valor: function (a) { return pct(a.muda && a.muda.brocadas, a.muda && a.muda.totalGemas); } },
     { id: 'muda.intumescidasPct', modulo: 'muda', nome: 'Gemas intumescidas', unidade: '%', min: null, max: 10,

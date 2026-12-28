@@ -24,8 +24,10 @@ raiz do repositório e ativar o Pages na branch principal.
    observações e GPS opcional. Setores/lotes/talhões/variedades são reutilizáveis.
 2. **Muda (TCPM)** — até **50 amostras de muda por inspeção** (lista própria:
    adicionar, editar, duplicar, excluir, com aviso ao atingir o limite).
-   Código, altura (cm), diâmetro 16–32 mm, total de gemas, viáveis ≥80%,
-   brocadas ≤10%, intumescidas ≤10% e observações; percentuais automáticos
+   Código, altura (cm), diâmetro 16–32 mm, total de gemas,
+   brocadas ≤10%, intumescidas ≤10% e observações (sem campo de gemas
+   viáveis na muda — removido a pedido; valores antigos já guardados não
+   são apagados, mas não são exibidos nem usados); percentuais automáticos
    por amostra e médias/conformidade do módulo sobre todas as amostras.
 3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
    próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
