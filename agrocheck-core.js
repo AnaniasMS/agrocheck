@@ -111,10 +111,10 @@
     tolete: { lista: 'toleteAmostras', prefixo: 'T',
       campos: ['comprimento', 'numGemas', 'totalAvaliado', 'viaveis', 'danosArranquio',
         'danosRachadura', 'danosBroca', 'intumescidas', 'observacoes'] },
-    // 'totalGemasMetro' segue nos campos so para preservar valor antigo ja
-    // salvo no armazenamento/migracao: nao e editavel nem etapa sequencial;
-    // o exibido/usado e o calculado (totalGemasDistribuicao) quando ha
-    // viaveis e/ou inviaveis.
+    // 'totalGemasMetro' e 'tonHa' seguem nos campos so para preservar
+    // valores antigos ja salvos no armazenamento/migracao: nao sao
+    // editaveis nem etapas sequenciais; o exibido/usado e o calculado
+    // (totalGemasDistribuicao / canaTonHaDistribuicao) quando ha base.
     distribuicao: { lista: 'distribuicaoAmostras', prefixo: 'D',
       campos: ['totalGemasMetro', 'viaveisMetro', 'inviaveisMetro', 'pesoKgMetro', 'tonHa', 'observacoes'] }
   };
@@ -169,6 +169,17 @@
     var viaveis = num(a.viaveisMetro), inviaveis = num(a.inviaveisMetro);
     if (viaveis === null && inviaveis === null) return null;
     return (viaveis || 0) + (inviaveis || 0);
+  }
+  // Cana plantada (t/ha) da distribuicao: NAO e campo editavel. Calculado
+  // automaticamente = Peso da cana (kg/m/L) x 8.000 / 1.000 (ou seja, x 8;
+  // ex.: peso 2,0 kg/m/L -> 16,0 t/ha). Sem peso, retorna null (em
+  // branco, sem inventar). Valor antigo ja salvo em 'tonHa' nao e apagado
+  // do armazenamento, mas o exibido/usado (inclusive conformidade
+  // 10-25 t/ha) e este calculado quando ha peso.
+  function canaTonHaDistribuicao(amostra) {
+    var peso = num((amostra || {}).pesoKgMetro);
+    if (peso === null) return null;
+    return peso * 8000 / 1000;
   }
   // Percentuais automaticos de uma amostra de tolete (denominador configuravel).
   function percentuaisTolete(amostra, config) {
@@ -242,9 +253,11 @@
   // "Gemas viaveis" tambem nao e etapa editavel: e calculado
   // automaticamente (ver gemasViaveisTolete) conforme os danos sao
   // editados, e aparece calculado na coleta sequencial.
-  // Na Distribuicao, "Total de gemas por metro" tambem nao e etapa
-  // editavel: e calculado automaticamente (ver totalGemasDistribuicao,
-  // viaveis + inviaveis) e aparece calculado na coleta sequencial.
+  // Na Distribuicao, "Total de gemas por metro" e "Cana plantada (t/ha)"
+  // tambem nao sao etapas editaveis: sao calculados automaticamente (ver
+  // totalGemasDistribuicao, viaveis + inviaveis; e canaTonHaDistribuicao,
+  // Peso (kg/m/L) x 8.000 / 1.000) e aparecem calculados na coleta
+  // sequencial.
   var ETAPAS_POR_MODULO = {
     muda: [
       { campo: 'altura', rotulo: 'Altura', curto: 'Altura',
@@ -286,9 +299,7 @@
       { campo: 'inviaveisMetro', rotulo: 'Gemas inviáveis por metro', curto: 'Gemas inviáveis',
         unidade: 'gemas/m', padrao: 'sem padrão definido no formulário' },
       { campo: 'pesoKgMetro', rotulo: 'Peso da cana por metro linear', curto: 'Peso da cana',
-        unidade: 'kg/m/L', padrao: '1,2 a 3,0 kg/m/L (unidade pendente de validação)' },
-      { campo: 'tonHa', rotulo: 'Cana plantada', curto: 'Cana plantada',
-        unidade: 't/ha', padrao: '10 a 25 t/ha' }
+        unidade: 'kg/m/L', padrao: '1,2 a 3,0 kg/m/L (unidade pendente de validação)' }
     ]
   };
   var ETAPAS_SULCACAO = ETAPAS_POR_MODULO.sulcacao;
@@ -331,17 +342,23 @@
     var salvo = inspecao[chave];
     if (salvo && typeof salvo === 'object' && isFinite(salvo.etapa) && isFinite(salvo.posicao)) {
       var etapaSalva = Math.floor(salvo.etapa);
-      // Estado salvo antes de o "Total de gemas por metro" sair das etapas
-      // da distribuicao (sem 'versao'): os indices antigos eram total=0,
-      // viaveis=1, inviaveis=2, peso=3, cana=4. Desloca para a etapa nova
-      // correspondente, sem perder a posicao nem concluir de novo.
-      if (modulo === 'distribuicao' && salvo.versao !== 2) etapaSalva = Math.max(0, etapaSalva - 1);
+      if (modulo === 'distribuicao' && salvo.versao !== 3) {
+        // Estados antigos da distribuicao: sem 'versao', os indices eram
+        // total=0, viaveis=1, inviaveis=2, peso=3, cana=4; na versao 2,
+        // viaveis=0, inviaveis=1, peso=2, cana=3. Agora total e cana
+        // (t/ha) sao calculados e sairam das etapas (viaveis=0,
+        // inviaveis=1, peso=2). Desloca/limita para a etapa nova
+        // correspondente (cana antiga cai no Peso), sem perder a posicao
+        // nem concluir de novo.
+        if (!salvo.versao) etapaSalva = Math.max(0, etapaSalva - 1);
+        etapaSalva = Math.min(etapas.length - 1, etapaSalva);
+      }
       inspecao[chave] = {
         etapa: Math.min(etapas.length - 1, Math.max(0, etapaSalva)),
         posicao: Math.min(MAX_AMOSTRAS_POR_MODULO - 1, Math.max(0, Math.floor(salvo.posicao))),
         concluida: !!salvo.concluida
       };
-      if (modulo === 'distribuicao') inspecao[chave].versao = 2;
+      if (modulo === 'distribuicao') inspecao[chave].versao = 3;
       return inspecao[chave];
     }
     var contagem = contagemEtapas(inspecao, modulo);
@@ -349,7 +366,7 @@
     inspecao[chave] = etapa === -1
       ? { etapa: etapas.length - 1, posicao: MAX_AMOSTRAS_POR_MODULO - 1, concluida: true }
       : { etapa: etapa, posicao: primeiraPosicaoVazia(inspecao, modulo, etapa), concluida: false };
-    if (modulo === 'distribuicao') inspecao[chave].versao = 2;
+    if (modulo === 'distribuicao') inspecao[chave].versao = 3;
     return inspecao[chave];
   }
   // Garante a amostra da posicao (cria as intermediarias em branco com
@@ -489,8 +506,8 @@
       valor: function (a) { return num(a.distribuicao && a.distribuicao.viaveisMetro); } },
     { id: 'distribuicao.pesoKgMetro', modulo: 'distribuicao', nome: 'Cana plantada por metro linear (unidade pendente de validação)', unidade: 'kg/m/L', min: 1.2, max: 3.0,
       valor: function (a) { return num(a.distribuicao && a.distribuicao.pesoKgMetro); } },
-    { id: 'distribuicao.tonHa', modulo: 'distribuicao', nome: 'Cana plantada', unidade: 't/ha', min: 10, max: 25,
-      valor: function (a) { return num(a.distribuicao && a.distribuicao.tonHa); } }
+    { id: 'distribuicao.tonHa', modulo: 'distribuicao', nome: 'Cana plantada (calculado automaticamente)', unidade: 't/ha', min: 10, max: 25,
+      valor: function (a) { return canaTonHaDistribuicao(a.distribuicao); } }
   ];
 
   function estatisticasIndicador(indicador, amostras, config) {
@@ -587,6 +604,7 @@
     amostraModuloVazia: amostraModuloVazia, temDadosModulo: temDadosModulo,
     listaModulo: listaModulo, podeAdicionarAmostra: podeAdicionarAmostra,
     gemasViaveisTolete: gemasViaveisTolete, totalGemasDistribuicao: totalGemasDistribuicao,
+    canaTonHaDistribuicao: canaTonHaDistribuicao,
     percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
     amostrasDoModulo: amostrasDoModulo, resumoModulo: resumoModulo,
     ETAPAS_POR_MODULO: ETAPAS_POR_MODULO, etapasModulo: etapasModulo,

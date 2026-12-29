@@ -367,13 +367,22 @@ function celulaPct(valor,min,max){
   return '<span class="st-'+C.statusValor(valor,min,max)+'">'+fmt(valor,1)+'%</span>';
 }
 function valorCalculadoHTML(amostra,modulo,chave){
-  // Campos calculados (somente leitura): Gemas viaveis do tolete e Total
-  // de gemas por metro da distribuicao. Sem base, em branco (sem inventar).
+  // Campos calculados (somente leitura): Gemas viaveis do tolete, Total
+  // de gemas por metro e Cana plantada (t/ha) da distribuicao. Sem base,
+  // em branco (sem inventar).
   var v=null;
   if(modulo==='tolete'&&chave==='viaveis') v=C.gemasViaveisTolete(amostra);
   else if(modulo==='distribuicao'&&chave==='totalGemasMetro') v=C.totalGemasDistribuicao(amostra);
+  else if(modulo==='distribuicao'&&chave==='tonHa') v=C.canaTonHaDistribuicao(amostra);
   else return '';
-  return v===null?'':String(v).replace('.',',');
+  if(v===null) return '';
+  // Cana (t/ha) com 1 casa: peso 2,0 kg/m/L -> 16,0 t/ha.
+  return chave==='tonHa'?fmt(v,1):String(v).replace('.',',');
+}
+function linhaCalculadaSequencialHTML(modulo,idLinha,rotulo,valor,amostra,estado){
+  return '<p class="contador" id="'+idLinha+'">'+rotulo+' (calculado automaticamente)'+
+    (estado.concluida?'':' — amostra '+esc((amostra&&amostra.codigo)||C.codigoAmostraModulo(modulo,estado.posicao)))+
+    ': <strong>'+(valor===null?'—':esc(valor))+'</strong></p>';
 }
 var MODULOS_UI={
  muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',focoRotulo:'a Altura',focoPreencha:'a altura',
@@ -425,13 +434,13 @@ var MODULOS_UI={
    {rotulo:'Broca',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).brocaPct,null,5);}},
    {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).intumescidasPct,null,5);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'as Gemas viáveis por metro linear',focoPreencha:'as gemas viáveis por metro linear',nota:'<strong>Total de gemas por metro não é editável: é calculado automaticamente</strong> (gemas viáveis + gemas inviáveis) e atualiza na hora conforme você edita viáveis e inviáveis.',
+ distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'as Gemas viáveis por metro linear',focoPreencha:'as gemas viáveis por metro linear',nota:'<strong>Total de gemas por metro e Cana plantada (t/ha) não são editáveis: são calculados automaticamente</strong> — total = gemas viáveis + gemas inviáveis; cana (t/ha) = Peso (kg/m/L) × 8.000 ÷ 1.000 (ex.: peso 2,0 → 16,0 t/ha) — e atualizam na hora conforme você edita viáveis, inviáveis e peso.',
   campos:[
    {chave:'viaveisMetro',rotulo:'Gemas viáveis por metro linear',unidade:'gemas/m',tipo:'number',padrao:'10 a 30 gemas/m'},
    {chave:'inviaveisMetro',rotulo:'Gemas inviáveis por metro',unidade:'gemas/m',tipo:'number'},
    {chave:'totalGemasMetro',rotulo:'Total de gemas por metro (calculado automaticamente)',unidade:'gemas/m',tipo:'number',calculado:true,padrao:'gemas viáveis + gemas inviáveis'},
    {chave:'pesoKgMetro',rotulo:'Peso da cana por metro linear',unidade:'kg/m/L',tipo:'number',padrao:'1,2 a 3,0 kg/m/L (unidade pendente de validação)'},
-   {chave:'tonHa',rotulo:'Cana plantada',unidade:'t/ha',tipo:'number',padrao:'10 a 25 t/ha'},
+   {chave:'tonHa',rotulo:'Cana plantada (calculado automaticamente)',unidade:'t/ha',tipo:'number',calculado:true,padrao:'Peso (kg/m/L) × 8.000 ÷ 1.000 • 10 a 25 t/ha'},
    {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
   colunas:[
    {rotulo:'Total gemas/m (calc.)',valor:function(a){var t=C.totalGemasDistribuicao(a);
@@ -439,7 +448,8 @@ var MODULOS_UI={
    {rotulo:'Viáveis/m',valor:function(a){return celulaValor(a.viaveisMetro);}},
    {rotulo:'Inviáveis/m',valor:function(a){return celulaValor(a.inviaveisMetro);}},
    {rotulo:'Peso (kg/m/L)',valor:function(a){return celulaValor(a.pesoKgMetro);}},
-   {rotulo:'Cana (t/ha)',valor:function(a){return celulaValor(a.tonHa);}},
+   {rotulo:'Cana (t/ha) (calc.)',valor:function(a){var t=C.canaTonHaDistribuicao(a);
+     return t===null?'—':esc(fmt(t,1));}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]}
 };
 var MODULO_POR_TELA={'2':'muda','3':'sulcacao','4':'tolete','5':'distribuicao'};
@@ -525,8 +535,9 @@ function painelSequencialHTML(i,modulo){
       '<strong>Gemas viáveis não é etapa editável: aparece calculado automaticamente</strong> '+
       '(número de gemas − arranquio − rachadura − broca − intumescidas) conforme os danos são editados.'
     : modulo==='distribuicao'
-    ? ' <strong>Total de gemas por metro não é etapa editável: aparece calculado automaticamente</strong> '+
-      '(gemas viáveis + gemas inviáveis) conforme viáveis e inviáveis são editados.'
+    ? ' <strong>Total de gemas por metro e Cana plantada (t/ha) não são etapas editáveis: aparecem calculados automaticamente</strong> '+
+      '(total = gemas viáveis + gemas inviáveis; cana (t/ha) = Peso (kg/m/L) × 8.000 ÷ 1.000) '+
+      'conforme viáveis, inviáveis e peso são editados.'
     : '';
   var cabecalho='<div class="sequencial" id="'+modulo+'-sequencial"><h3>🔢 Coleta sequencial por indicador</h3>'+
    '<p class="ajuda">Primeiro edite as '+MAX_AMOSTRAS+' amostras do primeiro indicador; '+
@@ -538,12 +549,19 @@ function painelSequencialHTML(i,modulo){
   var linhaViaveis='';
   if(modulo==='tolete'||modulo==='distribuicao'){
     var amostraViav=estado.concluida?null:C.amostraAtualColeta(i,modulo);
-    var vViav=!amostraViav?null:(modulo==='tolete'
-      ? C.gemasViaveisTolete(amostraViav) : C.totalGemasDistribuicao(amostraViav));
-    linhaViaveis='<p class="contador" id="'+(modulo==='tolete'?'seq-viaveis':'seq-total')+'">'+
-      (modulo==='tolete'?'Gemas viáveis':'Total de gemas por metro')+' (calculado automaticamente)'+
-      (estado.concluida?'':' — amostra '+esc((amostraViav&&amostraViav.codigo)||C.codigoAmostraModulo(modulo,estado.posicao)))+
-      ': <strong>'+(vViav===null?'—':esc(String(vViav).replace('.',',')))+'</strong></p>';
+    if(modulo==='tolete'){
+      var vViav=!amostraViav?null:C.gemasViaveisTolete(amostraViav);
+      linhaViaveis=linhaCalculadaSequencialHTML(modulo,'seq-viaveis','Gemas viáveis',
+        vViav===null?null:String(vViav).replace('.',','),amostraViav,estado);
+    }else{
+      var vTotal=!amostraViav?null:C.totalGemasDistribuicao(amostraViav);
+      var vCana=!amostraViav?null:C.canaTonHaDistribuicao(amostraViav);
+      linhaViaveis=
+        linhaCalculadaSequencialHTML(modulo,'seq-total','Total de gemas por metro',
+          vTotal===null?null:String(vTotal).replace('.',','),amostraViav,estado)+
+        linhaCalculadaSequencialHTML(modulo,'seq-cana','Cana plantada (t/ha)',
+          vCana===null?null:fmt(vCana,1),amostraViav,estado);
+    }
   }
   if(estado.concluida){
     return cabecalho+linhaViaveis+
@@ -606,23 +624,32 @@ function renderModuloAmostras(el,i,modulo){
     if(res&&amostra) res.innerHTML=resultadoAmostraHTML(amostra,modulo);
     document.getElementById('resumo-'+modulo).innerHTML=resumoModuloHTML(i,modulo);
     if(modulo==='tolete'||modulo==='distribuicao'){
-      // Campo calculado atualiza na hora ao editar os campos da conta
+      // Campos calculados atualizam na hora ao editar os campos da conta
       // (individual ou sequencial), sem recarregar a tela: Gemas viaveis
-      // do tolete e Total de gemas por metro da distribuicao.
-      var chaveCalc=modulo==='tolete'?'viaveis':'totalGemasMetro';
-      var campoViav=document.getElementById(modulo+'-'+chaveCalc);
-      if(campoViav&&amostra) campoViav.value=valorCalculadoHTML(amostra,modulo,chaveCalc);
-      var linhaSeqViav=document.getElementById(modulo==='tolete'?'seq-viaveis':'seq-total');
-      if(linhaSeqViav){
-        var estadoViav=C.estadoColeta(i,modulo);
-        var amostraViav2=estadoViav.concluida?null:C.amostraAtualColeta(i,modulo);
-        var vViav2=!amostraViav2?null:(modulo==='tolete'
-          ? C.gemasViaveisTolete(amostraViav2) : C.totalGemasDistribuicao(amostraViav2));
-        linhaSeqViav.innerHTML=(modulo==='tolete'?'Gemas viáveis':'Total de gemas por metro')+
-          ' (calculado automaticamente)'+
+      // do tolete; Total de gemas por metro e Cana plantada (t/ha) da
+      // distribuicao.
+      var chavesCalc=modulo==='tolete'?['viaveis']:['totalGemasMetro','tonHa'];
+      chavesCalc.forEach(function(chaveCalc){
+        var campoCalc=document.getElementById(modulo+'-'+chaveCalc);
+        if(campoCalc&&amostra) campoCalc.value=valorCalculadoHTML(amostra,modulo,chaveCalc);
+      });
+      var estadoViav=C.estadoColeta(i,modulo);
+      var amostraViav2=estadoViav.concluida?null:C.amostraAtualColeta(i,modulo);
+      var linhasCalc=modulo==='tolete'
+        ? [{id:'seq-viaveis',rotulo:'Gemas viáveis',
+            valor:!amostraViav2?null:C.gemasViaveisTolete(amostraViav2),casas:null}]
+        : [{id:'seq-total',rotulo:'Total de gemas por metro',
+            valor:!amostraViav2?null:C.totalGemasDistribuicao(amostraViav2),casas:null},
+           {id:'seq-cana',rotulo:'Cana plantada (t/ha)',
+            valor:!amostraViav2?null:C.canaTonHaDistribuicao(amostraViav2),casas:1}];
+      linhasCalc.forEach(function(linha){
+        var elLinha=document.getElementById(linha.id);
+        if(!elLinha) return;
+        elLinha.innerHTML=linha.rotulo+' (calculado automaticamente)'+
           (estadoViav.concluida?'':' — amostra '+esc((amostraViav2&&amostraViav2.codigo)||C.codigoAmostraModulo(modulo,estadoViav.posicao)))+
-          ': <strong>'+(vViav2===null?'—':esc(String(vViav2).replace('.',',')))+'</strong>';
-      }
+          ': <strong>'+(linha.valor===null?'—':esc(linha.casas===null
+            ? String(linha.valor).replace('.',',') : fmt(linha.valor,linha.casas)))+'</strong>';
+      });
     }
     var tit=document.getElementById(modulo+'-form-titulo');
     if(tit&&amostra) tit.textContent='Preencher amostra '+(amostra.codigo||(ui.nomeCurto+' '+(atualPorModulo[modulo]+1)));

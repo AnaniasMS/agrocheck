@@ -92,20 +92,23 @@ raiz do repositório e ativar o Pages na branch principal.
 5. **Distribuição (TCPL)** — até **50 amostras** próprias por inspeção.
    Gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L (unidade marcada como
    pendente de validação, como no prompt), 10–25 t/ha. **Total de gemas
-   por metro não é editável: é calculado automaticamente** = gemas
-   viáveis + gemas inviáveis (sem nenhum dos dois, fica em branco; com
-   só um, o outro conta como 0), atualizando na hora conforme viáveis e
-   inviáveis são editados — na edição individual, na coleta sequencial,
-   na tabela e no relatório. Valor antigo já salvo não é apagado do
-   armazenamento, mas o exibido/usado é o calculado quando há viáveis
-   e/ou inviáveis. Botão **“💾 Salvar amostra”** após os campos, igual ao
+   por metro e Cana plantada (t/ha) não são editáveis: são calculados
+   automaticamente** — total = gemas viáveis + gemas inviáveis (sem
+   nenhum dos dois, fica em branco; com só um, o outro conta como 0) e
+   cana (t/ha) = **Peso (kg/m/L) × 8.000 ÷ 1.000** (ou seja, × 8; ex.:
+   peso 2,0 kg/m/L → 16,0 t/ha; sem peso, fica em branco) — atualizando
+   na hora conforme viáveis, inviáveis e peso são editados, na edição
+   individual, na coleta sequencial, na tabela e no relatório (a
+   conformidade 10–25 t/ha usa o calculado). Valores antigos já salvos
+   não são apagados do armazenamento, mas o exibido/usado é o calculado
+   quando há base. Botão **“💾 Salvar amostra”** após os campos, igual ao
    da Muda (confirmação com horário, próxima em branco com código
    automático, vazia/limite de 50 sem criar nova) e foco de volta para
    **Gemas viáveis por metro linear**.
    **Coleta sequencial por indicador** (painel no topo do módulo, mesmo
    critério): **Gemas viáveis (50) → Gemas inviáveis (50) → Peso da cana
-   (50) → Cana plantada (50)** (total de gemas por metro fora da
-   sequência, aparecendo calculado automaticamente), com contador,
+   (50)** (total de gemas por metro e cana (t/ha) fora da sequência,
+   aparecendo calculados automaticamente), com contador,
    Salvar e próxima/Enter, foco de volta ao campo, pular sem preencher,
    anterior e botões de etapa; valores nas amostras **D01–D50**
    correspondentes.
