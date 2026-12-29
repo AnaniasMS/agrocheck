@@ -1,4 +1,4 @@
-const CACHE = 'agrocheck-v7';
+const CACHE = 'agrocheck-v8';
 const ARQUIVOS = ['./', './index.html', './agrocheck-core.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

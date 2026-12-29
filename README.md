@@ -40,6 +40,18 @@ raiz do repositório e ativar o Pages na branch principal.
    sulcação — removido a pedido; valores antigos já guardados não são
    apagados, mas não são exibidos nem usados). Sulcação, cobrição e
    paralelismo são editáveis individualmente em cada amostra.
+   **Coleta sequencial por indicador** (painel no topo do módulo):
+   primeiro as **50 amostras de Profundidade da sulcação** (uma por vez,
+   **“💾 Salvar e próxima”** ou Enter, contador “Profundidade: X de 50”,
+   foco de volta ao campo); ao terminar as 50, avança automaticamente
+   para a **Cobrição** (50) e depois para o **Paralelismo** (50), nessa
+   ordem. Cada valor entra na amostra **S01–S50** correspondente,
+   salvando automaticamente ao digitar, sem apagar os outros indicadores
+   já preenchidos. Campo vazio não avança como preenchido — **“Pular sem
+   preencher”** avança sem contar como preenchido, **“Anterior”** volta
+   uma posição e os botões de etapa (com contagem de preenchidos) voltam
+   a uma etapa para corrigir. Ao fim do paralelismo, mostra a conclusão
+   das 3 etapas. A edição individual pela tabela/formulário continua.
    Botão **“💾 Salvar amostra”** após os campos, igual ao da Muda: confirma
    “Amostra salva às HH:MM:SS”, prepara a próxima em branco (código
    automático; amostra vazia ou limite de 50 não cria nova) e volta o foco

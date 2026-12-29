@@ -193,6 +193,141 @@
     return (inspecao && inspecao.amostras) || [];
   }
 
+  // Modulo 03: coleta sequencial por indicador, nesta ordem: primeiro as
+  // 50 amostras de Profundidade da sulcacao, depois as 50 de Cobricao e
+  // depois as 50 de Paralelismo. O valor da posicao N entra no indicador
+  // da etapa na amostra S(N+1) correspondente, sem apagar os outros
+  // indicadores ja preenchidos dela. Campo vazio nao avanca como
+  // preenchido; pular e explicito e nao conta como preenchido.
+  var ETAPAS_SULCACAO = [
+    { campo: 'profundidade', rotulo: 'Profundidade da sulcação', curto: 'Profundidade',
+      unidade: 'cm', padrao: '15 a 25 cm' },
+    { campo: 'cobricao', rotulo: 'Cobrição (camada de solo sobre a cana)', curto: 'Cobrição',
+      unidade: 'cm', padrao: '5 a 12 cm' },
+    { campo: 'paralelismo', rotulo: 'Paralelismo', curto: 'Paralelismo',
+      unidade: 'm', padrao: '1,50 a 1,70 m' }
+  ];
+  function codigoSulcacao(posicao) { return 'S' + String(posicao + 1).padStart(2, '0'); }
+  // Preenchidos por etapa (valor numerico presente), entre as 50 amostras.
+  function contagemEtapasSulcacao(inspecao) {
+    var lista = listaModulo(inspecao, 'sulcacao') || [];
+    return ETAPAS_SULCACAO.map(function (etapa, idx) {
+      var preenchidos = 0;
+      for (var n = 0; n < MAX_AMOSTRAS_POR_MODULO; n++) {
+        if (lista[n] && num(lista[n][etapa.campo]) !== null) preenchidos++;
+      }
+      return { etapa: idx, campo: etapa.campo, rotulo: etapa.rotulo, curto: etapa.curto,
+        unidade: etapa.unidade, padrao: etapa.padrao,
+        preenchidos: preenchidos, total: MAX_AMOSTRAS_POR_MODULO };
+    });
+  }
+  function primeiraPosicaoVaziaSulcacao(inspecao, etapaIdx) {
+    var lista = listaModulo(inspecao, 'sulcacao') || [];
+    var campo = ETAPAS_SULCACAO[etapaIdx].campo;
+    for (var n = 0; n < MAX_AMOSTRAS_POR_MODULO; n++) {
+      if (!lista[n] || num(lista[n][campo]) === null) return n;
+    }
+    return 0; // etapa completa: volta a S01 para revisar/corrigir
+  }
+  // Estado da coleta {etapa, posicao, concluida}, guardado na inspecao.
+  // Sem estado salvo, deriva dos dados: primeira etapa incompleta, na
+  // primeira posicao vazia dela (tudo preenchido = concluida).
+  function estadoColetaSulcacao(inspecao) {
+    if (!inspecao) return { etapa: 0, posicao: 0, concluida: false };
+    var salvo = inspecao.sulcacaoColeta;
+    if (salvo && typeof salvo === 'object' && isFinite(salvo.etapa) && isFinite(salvo.posicao)) {
+      inspecao.sulcacaoColeta = {
+        etapa: Math.min(ETAPAS_SULCACAO.length - 1, Math.max(0, Math.floor(salvo.etapa))),
+        posicao: Math.min(MAX_AMOSTRAS_POR_MODULO - 1, Math.max(0, Math.floor(salvo.posicao))),
+        concluida: !!salvo.concluida
+      };
+      return inspecao.sulcacaoColeta;
+    }
+    var contagem = contagemEtapasSulcacao(inspecao);
+    var etapa = contagem.findIndex(function (c) { return c.preenchidos < c.total; });
+    inspecao.sulcacaoColeta = etapa === -1
+      ? { etapa: ETAPAS_SULCACAO.length - 1, posicao: MAX_AMOSTRAS_POR_MODULO - 1, concluida: true }
+      : { etapa: etapa, posicao: primeiraPosicaoVaziaSulcacao(inspecao, etapa), concluida: false };
+    return inspecao.sulcacaoColeta;
+  }
+  // Garante a amostra da posicao (cria as intermediarias em branco com
+  // codigo S01..S50, sem tocar nas existentes nem nos outros indicadores).
+  function garantirAmostraSulcacao(inspecao, posicao, gerarId) {
+    if (!Array.isArray(inspecao.sulcacaoAmostras)) inspecao.sulcacaoAmostras = [];
+    var lista = inspecao.sulcacaoAmostras;
+    while (lista.length <= posicao && lista.length < MAX_AMOSTRAS_POR_MODULO) {
+      var n = lista.length;
+      var codigo = codigoSulcacao(n);
+      if (lista.some(function (a) { return String(a.codigo || '').toUpperCase() === codigo; })) {
+        codigo = codigo + ' (sequencial)';
+      }
+      lista.push(amostraModuloVazia('sulcacao', codigo,
+        gerarId ? gerarId() : 'sulcacao-seq-' + (n + 1)));
+    }
+    return lista[posicao] || null;
+  }
+  function amostraAtualColetaSulcacao(inspecao) {
+    var estado = estadoColetaSulcacao(inspecao);
+    var lista = listaModulo(inspecao, 'sulcacao') || [];
+    return lista[estado.posicao] || null;
+  }
+  // Volta/avanca para uma etapa (corrigir): comeca na primeira posicao
+  // vazia dela, ou em S01 se ja estiver completa. Nao apaga nada.
+  function definirEtapaSulcacao(inspecao, etapaIdx) {
+    var estado = estadoColetaSulcacao(inspecao);
+    estado.etapa = Math.min(ETAPAS_SULCACAO.length - 1, Math.max(0, Math.floor(etapaIdx) || 0));
+    estado.posicao = primeiraPosicaoVaziaSulcacao(inspecao, estado.etapa);
+    estado.concluida = false;
+    return estado;
+  }
+  function avancarColetaSulcacao(inspecao) {
+    var estado = estadoColetaSulcacao(inspecao);
+    var resultado = { etapaAnterior: estado.etapa, posicaoAnterior: estado.posicao,
+      avancouEtapa: false, concluida: false };
+    if (estado.posicao < MAX_AMOSTRAS_POR_MODULO - 1) {
+      estado.posicao++;
+    } else if (estado.etapa < ETAPAS_SULCACAO.length - 1) {
+      estado.etapa++; estado.posicao = 0; resultado.avancouEtapa = true;
+    } else {
+      estado.concluida = true; resultado.concluida = true;
+    }
+    resultado.estado = estado;
+    return resultado;
+  }
+  // Registra o valor da etapa/posicao atual e avanca uma posicao (na
+  // posicao 50, avanca para a proxima etapa; no fim do paralelismo,
+  // conclui). Valor vazio/invalido nao registra nem avanca.
+  function registrarValorSequencialSulcacao(inspecao, valor, gerarId) {
+    var estado = estadoColetaSulcacao(inspecao);
+    if (estado.concluida) return { ok: false, motivo: 'concluida', estado: estado };
+    if (num(valor) === null) return { ok: false, motivo: 'vazio', estado: estado };
+    var etapa = ETAPAS_SULCACAO[estado.etapa];
+    var amostra = garantirAmostraSulcacao(inspecao, estado.posicao, gerarId);
+    amostra[etapa.campo] = String(valor).trim();
+    var avanco = avancarColetaSulcacao(inspecao);
+    return { ok: true, campo: etapa.campo, codigo: amostra.codigo,
+      etapaAnterior: avanco.etapaAnterior, posicaoAnterior: avanco.posicaoAnterior,
+      avancouEtapa: avanco.avancouEtapa, concluida: avanco.concluida, estado: estado };
+  }
+  // Pular explicitamente: avanca sem preencher e sem contar como
+  // preenchido (o valor que ja existia na posicao, se houver, fica).
+  function pularSequencialSulcacao(inspecao) {
+    var estado = estadoColetaSulcacao(inspecao);
+    if (estado.concluida) return { ok: false, motivo: 'concluida', estado: estado };
+    var avanco = avancarColetaSulcacao(inspecao);
+    return { ok: true, pulou: true, etapaAnterior: avanco.etapaAnterior,
+      posicaoAnterior: avanco.posicaoAnterior, avancouEtapa: avanco.avancouEtapa,
+      concluida: avanco.concluida, estado: estado };
+  }
+  // Voltar uma posicao (corrigir o valor anterior), sem apagar nada.
+  function voltarSequencialSulcacao(inspecao) {
+    var estado = estadoColetaSulcacao(inspecao);
+    estado.concluida = false;
+    if (estado.posicao > 0) estado.posicao--;
+    else if (estado.etapa > 0) { estado.etapa--; estado.posicao = MAX_AMOSTRAS_POR_MODULO - 1; }
+    return estado;
+  }
+
   var MODULOS = {
     muda: 'Procedência e Qualidade da Muda (TCPM)',
     sulcacao: 'Qualidade da Sulcação e Cobrição (TCPL)',
@@ -334,5 +469,14 @@
     listaModulo: listaModulo, podeAdicionarAmostra: podeAdicionarAmostra,
     percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
     amostrasDoModulo: amostrasDoModulo, resumoModulo: resumoModulo,
+    ETAPAS_SULCACAO: ETAPAS_SULCACAO, codigoSulcacao: codigoSulcacao,
+    contagemEtapasSulcacao: contagemEtapasSulcacao,
+    estadoColetaSulcacao: estadoColetaSulcacao,
+    garantirAmostraSulcacao: garantirAmostraSulcacao,
+    amostraAtualColetaSulcacao: amostraAtualColetaSulcacao,
+    definirEtapaSulcacao: definirEtapaSulcacao,
+    registrarValorSequencialSulcacao: registrarValorSequencialSulcacao,
+    pularSequencialSulcacao: pularSequencialSulcacao,
+    voltarSequencialSulcacao: voltarSequencialSulcacao,
     estatisticasIndicador: estatisticasIndicador, resumoInspecao: resumoInspecao, padraoTexto: padraoTexto };
 });

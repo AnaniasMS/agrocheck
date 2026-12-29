@@ -31,6 +31,13 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 button.acao{background:var(--verde);color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600}
 button.salvar-amostra{padding:15px 26px;font-size:1.08rem;border-radius:12px;box-shadow:0 2px 8px rgba(20,83,45,.35)}
 .confirmacao-salva{font-weight:700;color:var(--verde-escuro);align-self:center}
+.sequencial{border:2px solid var(--verde);background:#f0fdf4;border-radius:12px;padding:14px;margin:12px 0}
+.sequencial h3{margin:0 0 6px;color:var(--verde-escuro)}
+.sequencial .etapas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sequencial .etapas button{padding:10px 14px;border-radius:999px;border:1px solid var(--verde-escuro);background:#fff;color:var(--verde-escuro);cursor:pointer;font-size:.95rem;font-weight:600}
+.sequencial .etapas button.ativo{background:var(--verde-escuro);color:#fff}
+.sequencial .contador{font-size:1.05rem;font-weight:700;color:var(--verde-escuro)}
+.sequencial input{width:100%;max-width:320px;padding:14px;border:2px solid var(--verde-escuro);border-radius:12px;font-size:1.5rem;font-weight:700}
 button.secundario{background:#fff;color:var(--verde-escuro);border:1px solid var(--verde-escuro);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.95rem}
 button.perigo{background:#fff;color:var(--vermelho);border:1px solid var(--vermelho);padding:8px 12px;border-radius:9px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -465,6 +472,48 @@ function resumoModuloHTML(i,modulo){
    '<div class="rolagem"><table><tr><th>Indicador</th><th>Padrão</th><th>n</th><th>Média</th><th>Menor</th><th>Maior</th>'+
    '<th>Dentro</th><th>Abaixo</th><th>Acima</th><th>Conformidade</th></tr>'+linhas+'</table></div>';
 }
+// Modulo 03: coleta sequencial por indicador — primeiro as 50 amostras de
+// Profundidade da sulcacao, ao terminar volta para iniciar a Cobricao (50)
+// e depois o Paralelismo (50). Cada valor entra na amostra S01..S50
+// correspondente, salvando automaticamente, sem apagar os outros
+// indicadores. A edicao individual (tabela/formulario abaixo) continua.
+function painelSequencialSulcacaoHTML(i){
+  var estado=C.estadoColetaSulcacao(i), contagem=C.contagemEtapasSulcacao(i);
+  var leitura=somenteLeitura();
+  var botoesEtapa=contagem.map(function(c){
+    return '<button type="button" data-etapa-sulcacao="'+c.etapa+'" '+
+      'class="'+(!estado.concluida&&estado.etapa===c.etapa?'ativo':'')+'" '+(leitura?'disabled':'')+'>'+
+      (c.etapa+1)+'. '+esc(c.curto)+' (<span id="seq-contagem-'+c.etapa+'">'+c.preenchidos+' de '+c.total+'</span>)</button>';
+  }).join('');
+  var cabecalho='<div class="sequencial" id="sulcacao-sequencial"><h3>🔢 Coleta sequencial por indicador</h3>'+
+   '<p class="ajuda">Primeiro edite as '+MAX_AMOSTRAS+' amostras de <strong>Profundidade da sulcação</strong>; '+
+   'quando terminar, volta para iniciar a <strong>Cobrição</strong> ('+MAX_AMOSTRAS+') e depois o <strong>Paralelismo</strong> ('+MAX_AMOSTRAS+'). '+
+   'Cada valor entra na amostra S01–S50 correspondente e salva automaticamente, sem apagar os outros indicadores já preenchidos. '+
+   'Toque numa etapa para voltar e corrigir. A edição individual de cada amostra continua na tabela/formulário abaixo.</p>'+
+   '<div class="etapas">'+botoesEtapa+'</div>';
+  if(estado.concluida){
+    return cabecalho+
+     '<p class="contador" id="seq-contador">✅ Coleta sequencial concluída: Profundidade, Cobrição e Paralelismo percorridos.</p>'+
+     '<p class="ajuda">'+contagem.map(function(c){return esc(c.curto)+': '+c.preenchidos+' de '+c.total+' preenchidos';}).join(' • ')+
+     '. Para corrigir algum valor, toque na etapa acima ou edite a amostra individualmente abaixo.</p>'+
+     '<p class="confirmacao-salva" id="seq-mensagem" aria-live="polite"></p></div>';
+  }
+  var etapa=C.ETAPAS_SULCACAO[estado.etapa];
+  var amostra=C.amostraAtualColetaSulcacao(i);
+  var codigo=(amostra&&amostra.codigo)||C.codigoSulcacao(estado.posicao);
+  var valor=amostra?amostra[etapa.campo]:'';
+  return cabecalho+
+   '<p class="contador" id="seq-contador">'+esc(etapa.curto)+': '+contagem[estado.etapa].preenchidos+' de '+MAX_AMOSTRAS+
+   ' preenchidos • Amostra '+esc(codigo)+' de '+MAX_AMOSTRAS+'</p>'+
+   '<div class="campo"><label for="seq-valor">'+esc(etapa.rotulo)+' — amostra '+esc(codigo)+
+   ' <span class="unidade">('+esc(etapa.unidade)+')</span></label>'+
+   '<input id="seq-valor" type="number" inputmode="decimal" step="any" min="0" value="'+esc(valor==null?'':valor)+'" '+(leitura?'disabled':'')+'>'+
+   '<div class="padrao">Padrão: '+esc(etapa.padrao)+'. Digite e toque em Salvar e próxima (ou Enter): salva e volta o foco para a próxima amostra.</div></div>'+
+   '<div class="linha-botoes"><button type="button" class="acao salvar-amostra" id="seq-salvar" '+(leitura?'disabled':'')+'>💾 Salvar e próxima</button>'+
+   '<button type="button" class="secundario" id="seq-pular" '+(leitura?'disabled':'')+'>⏭️ Pular sem preencher</button>'+
+   '<button type="button" class="secundario" id="seq-voltar" '+(leitura?'disabled':'')+'>⬅️ Anterior</button></div>'+
+   '<p class="confirmacao-salva" id="seq-mensagem" aria-live="polite"></p></div>';
+}
 function renderModuloAmostras(el,i,modulo){
   C.migrarModulos(i);
   var ui=MODULOS_UI[modulo], lista=listaDoModulo(i,modulo);
@@ -477,6 +526,7 @@ function renderModuloAmostras(el,i,modulo){
    'prepara a próxima amostra em branco e volta o foco para <strong>'+ui.focoRotulo+'</strong>. Preenchimento parcial é permitido.'+
    (ui.nota?' '+ui.nota:'')+'</p>'+
    textoSalvoHTML(modulo)+
+   (modulo==='sulcacao'?painelSequencialSulcacaoHTML(i):'')+
    (cheia?'<div class="aviso">⚠️ Limite de '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' atingido nesta inspeção. '+
      'Para cadastrar outra, exclua uma amostra ou crie uma nova inspeção. Nenhuma amostra foi apagada automaticamente.</div>':'')+
    '<div class="linha-botoes"><button class="acao" id="add-'+modulo+'" '+(leitura||cheia?'disabled':'')+'>➕ Adicionar '+ui.nomeAmostra+'</button></div>'+
@@ -503,6 +553,27 @@ function renderModuloAmostras(el,i,modulo){
     document.getElementById('resumo-'+modulo).innerHTML=resumoModuloHTML(i,modulo);
     var tit=document.getElementById(modulo+'-form-titulo');
     if(tit&&amostra) tit.textContent='Preencher amostra '+(amostra.codigo||(ui.nomeCurto+' '+(atualPorModulo[modulo]+1)));
+    if(modulo==='sulcacao'){
+      // Contadores da coleta sequencial acompanham qualquer edicao
+      // (sequencial ou individual), sem recarregar nem perder o foco.
+      var estadoSeq=C.estadoColetaSulcacao(i), contagemSeq=C.contagemEtapasSulcacao(i);
+      contagemSeq.forEach(function(c){
+        var span=document.getElementById('seq-contagem-'+c.etapa);
+        if(span) span.textContent=c.preenchidos+' de '+c.total;
+      });
+      var contador=document.getElementById('seq-contador');
+      if(contador&&!estadoSeq.concluida){
+        var etapaSeq=C.ETAPAS_SULCACAO[estadoSeq.etapa];
+        var amostraSeq=C.amostraAtualColetaSulcacao(i);
+        contador.textContent=etapaSeq.curto+': '+contagemSeq[estadoSeq.etapa].preenchidos+' de '+MAX_AMOSTRAS+
+          ' preenchidos • Amostra '+((amostraSeq&&amostraSeq.codigo)||C.codigoSulcacao(estadoSeq.posicao))+' de '+MAX_AMOSTRAS;
+        var entradaSeq=document.getElementById('seq-valor');
+        if(entradaSeq&&document.activeElement!==entradaSeq&&amostraSeq){
+          var vSeq=amostraSeq[etapaSeq.campo];
+          entradaSeq.value=(vSeq===null||vSeq===undefined)?'':vSeq;
+        }
+      }
+    }
   }
   function ligarBotoes(){
     el.querySelectorAll('[data-'+modulo+'-editar]').forEach(function(b){ b.onclick=function(){
@@ -526,6 +597,106 @@ function renderModuloAmostras(el,i,modulo){
     };});
   }
   ligarBotoes();
+  if(modulo==='sulcacao'){
+    function focarSequencial(){
+      var entrada=document.getElementById('seq-valor');
+      if(!entrada||!entrada.focus) return;
+      try{ entrada.focus({preventScroll:false}); }catch(e){ entrada.focus(); }
+      if(entrada.select) entrada.select();
+    }
+    function avisarSequencial(texto){
+      var msg=document.getElementById('seq-mensagem');
+      if(msg) msg.textContent=texto;
+    }
+    function atualizarContadorSequencial(){
+      var estado=C.estadoColetaSulcacao(i), contagem=C.contagemEtapasSulcacao(i);
+      contagem.forEach(function(c){
+        var span=document.getElementById('seq-contagem-'+c.etapa);
+        if(span) span.textContent=c.preenchidos+' de '+c.total;
+      });
+      var contador=document.getElementById('seq-contador');
+      if(contador&&!estado.concluida){
+        var etapa=C.ETAPAS_SULCACAO[estado.etapa];
+        var amostraSeq=C.amostraAtualColetaSulcacao(i);
+        contador.textContent=etapa.curto+': '+contagem[estado.etapa].preenchidos+' de '+MAX_AMOSTRAS+
+          ' preenchidos • Amostra '+((amostraSeq&&amostraSeq.codigo)||C.codigoSulcacao(estado.posicao))+' de '+MAX_AMOSTRAS;
+      }
+    }
+    function mensagemAvanco(resultado,pulou){
+      var etapaAnt=C.ETAPAS_SULCACAO[resultado.etapaAnterior];
+      var codigoAnt=C.codigoSulcacao(resultado.posicaoAnterior);
+      var inicio=(pulou?'⏭️ '+etapaAnt.curto+' '+codigoAnt+' pulada sem preencher (não conta como preenchida).'
+                       :'✅ '+etapaAnt.curto+' '+codigoAnt+' salva às '+(ultimoSalvamento||new Date()).toLocaleTimeString('pt-BR')+'.');
+      if(resultado.concluida) return inicio+' Coleta sequencial concluída: Profundidade, Cobrição e Paralelismo percorridos. 🎉';
+      var estado=C.estadoColetaSulcacao(i), etapa=C.ETAPAS_SULCACAO[estado.etapa];
+      if(resultado.avancouEtapa) return inicio+' Etapa de '+etapaAnt.curto+' terminada — agora inicie a '+etapa.curto+', amostra '+C.codigoSulcacao(estado.posicao)+'.';
+      return inicio+' Próxima: '+etapa.curto+' '+C.codigoSulcacao(estado.posicao)+'.';
+    }
+    function avancarSequencial(pulou){
+      if(somenteLeitura()) return;
+      var resultado;
+      if(pulou){
+        resultado=C.pularSequencialSulcacao(i);
+      }else{
+        var entrada=document.getElementById('seq-valor');
+        var valor=entrada?entrada.value:'';
+        if(C.num(valor)===null){
+          avisarSequencial('⚠️ Campo vazio não avança como preenchido: digite o valor ou toque em “Pular sem preencher”.');
+          focarSequencial();
+          return;
+        }
+        resultado=C.registrarValorSequencialSulcacao(i,valor,uid);
+      }
+      if(!resultado.ok){ avisarSequencial('⚠️ Não foi possível avançar ('+resultado.motivo+').'); return; }
+      atualPorModulo.sulcacao=C.estadoColetaSulcacao(i).posicao;
+      if(!salvarImediato(i)) return;
+      render(); atualizarContadorSequencial();
+      avisarSequencial(mensagemAvanco(resultado,pulou));
+      focarSequencial();
+    }
+    var seqSalvar=document.getElementById('seq-salvar');
+    if(seqSalvar) seqSalvar.onclick=function(){ avancarSequencial(false); };
+    var seqPular=document.getElementById('seq-pular');
+    if(seqPular) seqPular.onclick=function(){ avancarSequencial(true); };
+    var seqVoltar=document.getElementById('seq-voltar');
+    if(seqVoltar) seqVoltar.onclick=function(){
+      if(somenteLeitura()) return;
+      var estado=C.voltarSequencialSulcacao(i);
+      atualPorModulo.sulcacao=estado.posicao;
+      salvarImediato(i); render(); atualizarContadorSequencial(); focarSequencial();
+    };
+    el.querySelectorAll('[data-etapa-sulcacao]').forEach(function(b){ b.onclick=function(){
+      if(somenteLeitura()) return;
+      var estado=C.definirEtapaSulcacao(i,Number(b.dataset.etapaSulcacao));
+      atualPorModulo.sulcacao=estado.posicao;
+      salvarImediato(i); render(); atualizarContadorSequencial();
+      var etapa=C.ETAPAS_SULCACAO[estado.etapa];
+      avisarSequencial('Etapa '+etapa.curto+': amostra '+C.codigoSulcacao(estado.posicao)+' de '+MAX_AMOSTRAS+'.');
+      focarSequencial();
+    };});
+    var seqValor=document.getElementById('seq-valor');
+    if(seqValor){
+      // Salva automaticamente a cada valor digitado, na amostra/etapa
+      // atual, sem apagar os outros indicadores dela.
+      seqValor.addEventListener('input',function(){
+        if(somenteLeitura()) return;
+        var estado=C.estadoColetaSulcacao(i);
+        if(estado.concluida) return;
+        var amostraSeq=C.garantirAmostraSulcacao(i,estado.posicao,uid);
+        amostraSeq[C.ETAPAS_SULCACAO[estado.etapa].campo]=seqValor.value;
+        salvarImediato(i);
+        // Espelha no formulario individual se for a mesma amostra/campo.
+        if(atualPorModulo.sulcacao===estado.posicao){
+          var campoInd=document.getElementById('sulcacao-'+C.ETAPAS_SULCACAO[estado.etapa].campo);
+          if(campoInd) campoInd.value=seqValor.value;
+        }
+        atualizarParcial();
+      });
+      seqValor.addEventListener('keydown',function(ev){
+        if(ev.key==='Enter'){ if(ev.preventDefault) ev.preventDefault(); avancarSequencial(false); }
+      });
+    }
+  }
   var add=document.getElementById('add-'+modulo);
   if(add) add.onclick=function(){
     if(!C.podeAdicionarAmostra(i,modulo)){ alert('Limite de '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' atingido nesta inspeção.'); return; }
