@@ -34,6 +34,15 @@ raiz do repositório e ativar o Pages na branch principal.
    prepara a próxima amostra em branco (código automático, até 50; amostra
    atual vazia ou limite atingido não cria nova) e volta o foco para o
    campo **Altura**, pronto para a próxima.
+   **Coleta sequencial por indicador** (painel no topo do módulo, mesmo
+   critério da Sulcação): **Altura (50) → Diâmetro (50) → Total de gemas
+   (50) → Gemas brocadas (50) → Gemas intumescidas (50)**, uma amostra por
+   vez, com **“💾 Salvar e próxima”**/Enter, contador “X de 50”, foco de
+   volta ao campo, **“Pular sem preencher”**, **“Anterior”** e botões de
+   etapa com contagem para voltar e corrigir; cada valor entra na amostra
+   **M01–M50** correspondente, salvando automaticamente, sem apagar os
+   outros indicadores. Ao fim da última etapa, mostra a conclusão. A
+   edição individual pela tabela/formulário continua.
 3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
    próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
    paralelismo 1,50–1,70 m e observações (sem campo de projeto de
@@ -63,6 +72,15 @@ raiz do repositório e ativar o Pages na branch principal.
    igual ao da Muda (confirmação com horário, próxima em branco com código
    automático, vazia/limite de 50 sem criar nova) e foco de volta para
    **Comprimento do tolete**.
+   **Coleta sequencial por indicador** (painel no topo do módulo, mesmo
+   critério): **Comprimento (50) → Número de gemas (50) → Gemas viáveis
+   (50) → Danos por arranquio (50) → Danos por rachadura (50) → Danos por
+   broca (50) → Gemas intumescidas (50)**, com contador, Salvar e
+   próxima/Enter, foco de volta ao campo, pular sem preencher, anterior e
+   botões de etapa; valores nas amostras **T01–T50** correspondentes. O
+   campo **Total avaliado** não entra na sequência: continua editável
+   individualmente, e o denominador dos percentuais segue configurável
+   pelo Administrador, sem presumir.
 5. **Distribuição (TCPL)** — até **50 amostras** próprias por inspeção.
    Gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L (unidade marcada como
    pendente de validação, como no prompt), 10–25 t/ha. Botão

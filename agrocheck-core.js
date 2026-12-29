@@ -193,25 +193,78 @@
     return (inspecao && inspecao.amostras) || [];
   }
 
-  // Modulo 03: coleta sequencial por indicador, nesta ordem: primeiro as
-  // 50 amostras de Profundidade da sulcacao, depois as 50 de Cobricao e
-  // depois as 50 de Paralelismo. O valor da posicao N entra no indicador
-  // da etapa na amostra S(N+1) correspondente, sem apagar os outros
+  // Coleta sequencial por indicador (todos os modulos tecnicos 02 a 05,
+  // mesmo criterio): primeiro as 50 amostras do primeiro indicador, ao
+  // terminar volta para iniciar o proximo indicador (50), e assim
+  // sucessivamente, na ordem natural dos campos de cada modulo. O valor da
+  // posicao N entra no indicador da etapa na amostra correspondente
+  // (M01..M50, S01..S50, T01..T50, D01..D50), sem apagar os outros
   // indicadores ja preenchidos dela. Campo vazio nao avanca como
   // preenchido; pular e explicito e nao conta como preenchido.
-  var ETAPAS_SULCACAO = [
-    { campo: 'profundidade', rotulo: 'Profundidade da sulcação', curto: 'Profundidade',
-      unidade: 'cm', padrao: '15 a 25 cm' },
-    { campo: 'cobricao', rotulo: 'Cobrição (camada de solo sobre a cana)', curto: 'Cobrição',
-      unidade: 'cm', padrao: '5 a 12 cm' },
-    { campo: 'paralelismo', rotulo: 'Paralelismo', curto: 'Paralelismo',
-      unidade: 'm', padrao: '1,50 a 1,70 m' }
-  ];
-  function codigoSulcacao(posicao) { return 'S' + String(posicao + 1).padStart(2, '0'); }
+  // Na Muda, "Gemas viaveis" continua fora (campo removido a pedido).
+  // No Tolete, o "Total avaliado" nao e etapa: continua editavel
+  // individualmente e o denominador dos % segue configuravel, sem presumir.
+  var ETAPAS_POR_MODULO = {
+    muda: [
+      { campo: 'altura', rotulo: 'Altura', curto: 'Altura',
+        unidade: 'cm', padrao: 'sem padrão definido no formulário' },
+      { campo: 'diametro', rotulo: 'Diâmetro dos colmos', curto: 'Diâmetro',
+        unidade: 'mm', padrao: '16 a 32 mm' },
+      { campo: 'totalGemas', rotulo: 'Total de gemas avaliadas', curto: 'Total de gemas',
+        unidade: 'gemas', padrao: 'sem padrão definido no formulário' },
+      { campo: 'brocadas', rotulo: 'Gemas brocadas', curto: 'Gemas brocadas',
+        unidade: 'gemas', padrao: 'máx. 10% do total de gemas' },
+      { campo: 'intumescidas', rotulo: 'Gemas intumescidas', curto: 'Gemas intumescidas',
+        unidade: 'gemas', padrao: 'máx. 10% do total de gemas' }
+    ],
+    sulcacao: [
+      { campo: 'profundidade', rotulo: 'Profundidade da sulcação', curto: 'Profundidade',
+        unidade: 'cm', padrao: '15 a 25 cm' },
+      { campo: 'cobricao', rotulo: 'Cobrição (camada de solo sobre a cana)', curto: 'Cobrição',
+        unidade: 'cm', padrao: '5 a 12 cm' },
+      { campo: 'paralelismo', rotulo: 'Paralelismo', curto: 'Paralelismo',
+        unidade: 'm', padrao: '1,50 a 1,70 m' }
+    ],
+    tolete: [
+      { campo: 'comprimento', rotulo: 'Comprimento do tolete', curto: 'Comprimento',
+        unidade: 'cm', padrao: '30 a 45 cm' },
+      { campo: 'numGemas', rotulo: 'Número de gemas', curto: 'Número de gemas',
+        unidade: 'gemas', padrao: '2 a 4 gemas' },
+      { campo: 'viaveis', rotulo: 'Gemas viáveis', curto: 'Gemas viáveis',
+        unidade: 'quantidade', padrao: 'mín. 80% (denominador configurável)' },
+      { campo: 'danosArranquio', rotulo: 'Danos por arranquio', curto: 'Danos por arranquio',
+        unidade: 'quantidade', padrao: 'máx. 5% (denominador configurável)' },
+      { campo: 'danosRachadura', rotulo: 'Danos por rachadura', curto: 'Danos por rachadura',
+        unidade: 'quantidade', padrao: 'máx. 5% (denominador configurável)' },
+      { campo: 'danosBroca', rotulo: 'Danos por broca', curto: 'Danos por broca',
+        unidade: 'quantidade', padrao: 'máx. 5% (denominador configurável)' },
+      { campo: 'intumescidas', rotulo: 'Gemas intumescidas', curto: 'Gemas intumescidas',
+        unidade: 'quantidade', padrao: 'máx. 5% (denominador configurável)' }
+    ],
+    distribuicao: [
+      { campo: 'totalGemasMetro', rotulo: 'Total de gemas por metro', curto: 'Total de gemas por metro',
+        unidade: 'gemas/m', padrao: 'sem padrão definido no formulário' },
+      { campo: 'viaveisMetro', rotulo: 'Gemas viáveis por metro linear', curto: 'Gemas viáveis',
+        unidade: 'gemas/m', padrao: '10 a 30 gemas/m' },
+      { campo: 'inviaveisMetro', rotulo: 'Gemas inviáveis por metro', curto: 'Gemas inviáveis',
+        unidade: 'gemas/m', padrao: 'sem padrão definido no formulário' },
+      { campo: 'pesoKgMetro', rotulo: 'Peso da cana por metro linear', curto: 'Peso da cana',
+        unidade: 'kg/m/L', padrao: '1,2 a 3,0 kg/m/L (unidade pendente de validação)' },
+      { campo: 'tonHa', rotulo: 'Cana plantada', curto: 'Cana plantada',
+        unidade: 't/ha', padrao: '10 a 25 t/ha' }
+    ]
+  };
+  var ETAPAS_SULCACAO = ETAPAS_POR_MODULO.sulcacao;
+  function etapasModulo(modulo) { return ETAPAS_POR_MODULO[modulo] || []; }
+  function codigoAmostraModulo(modulo, posicao) {
+    var cfg = MODULOS_AMOSTRAS[modulo];
+    return (cfg ? cfg.prefixo : '') + String(posicao + 1).padStart(2, '0');
+  }
+  function codigoSulcacao(posicao) { return codigoAmostraModulo('sulcacao', posicao); }
   // Preenchidos por etapa (valor numerico presente), entre as 50 amostras.
-  function contagemEtapasSulcacao(inspecao) {
-    var lista = listaModulo(inspecao, 'sulcacao') || [];
-    return ETAPAS_SULCACAO.map(function (etapa, idx) {
+  function contagemEtapas(inspecao, modulo) {
+    var lista = listaModulo(inspecao, modulo) || [];
+    return etapasModulo(modulo).map(function (etapa, idx) {
       var preenchidos = 0;
       for (var n = 0; n < MAX_AMOSTRAS_POR_MODULO; n++) {
         if (lista[n] && num(lista[n][etapa.campo]) !== null) preenchidos++;
@@ -221,72 +274,80 @@
         preenchidos: preenchidos, total: MAX_AMOSTRAS_POR_MODULO };
     });
   }
-  function primeiraPosicaoVaziaSulcacao(inspecao, etapaIdx) {
-    var lista = listaModulo(inspecao, 'sulcacao') || [];
-    var campo = ETAPAS_SULCACAO[etapaIdx].campo;
+  function primeiraPosicaoVazia(inspecao, modulo, etapaIdx) {
+    var lista = listaModulo(inspecao, modulo) || [];
+    var campo = etapasModulo(modulo)[etapaIdx].campo;
     for (var n = 0; n < MAX_AMOSTRAS_POR_MODULO; n++) {
       if (!lista[n] || num(lista[n][campo]) === null) return n;
     }
-    return 0; // etapa completa: volta a S01 para revisar/corrigir
+    return 0; // etapa completa: volta a primeira amostra para revisar/corrigir
   }
-  // Estado da coleta {etapa, posicao, concluida}, guardado na inspecao.
-  // Sem estado salvo, deriva dos dados: primeira etapa incompleta, na
-  // primeira posicao vazia dela (tudo preenchido = concluida).
-  function estadoColetaSulcacao(inspecao) {
-    if (!inspecao) return { etapa: 0, posicao: 0, concluida: false };
-    var salvo = inspecao.sulcacaoColeta;
+  // Estado da coleta {etapa, posicao, concluida}, guardado na inspecao em
+  // <modulo>Coleta (ex.: mudaColeta, sulcacaoColeta, toleteColeta,
+  // distribuicaoColeta). Sem estado salvo, deriva dos dados: primeira
+  // etapa incompleta, na primeira posicao vazia dela (tudo preenchido =
+  // concluida).
+  function estadoColeta(inspecao, modulo) {
+    var etapas = etapasModulo(modulo);
+    if (!inspecao || !etapas.length) return { etapa: 0, posicao: 0, concluida: false };
+    var chave = modulo + 'Coleta';
+    var salvo = inspecao[chave];
     if (salvo && typeof salvo === 'object' && isFinite(salvo.etapa) && isFinite(salvo.posicao)) {
-      inspecao.sulcacaoColeta = {
-        etapa: Math.min(ETAPAS_SULCACAO.length - 1, Math.max(0, Math.floor(salvo.etapa))),
+      inspecao[chave] = {
+        etapa: Math.min(etapas.length - 1, Math.max(0, Math.floor(salvo.etapa))),
         posicao: Math.min(MAX_AMOSTRAS_POR_MODULO - 1, Math.max(0, Math.floor(salvo.posicao))),
         concluida: !!salvo.concluida
       };
-      return inspecao.sulcacaoColeta;
+      return inspecao[chave];
     }
-    var contagem = contagemEtapasSulcacao(inspecao);
+    var contagem = contagemEtapas(inspecao, modulo);
     var etapa = contagem.findIndex(function (c) { return c.preenchidos < c.total; });
-    inspecao.sulcacaoColeta = etapa === -1
-      ? { etapa: ETAPAS_SULCACAO.length - 1, posicao: MAX_AMOSTRAS_POR_MODULO - 1, concluida: true }
-      : { etapa: etapa, posicao: primeiraPosicaoVaziaSulcacao(inspecao, etapa), concluida: false };
-    return inspecao.sulcacaoColeta;
+    inspecao[chave] = etapa === -1
+      ? { etapa: etapas.length - 1, posicao: MAX_AMOSTRAS_POR_MODULO - 1, concluida: true }
+      : { etapa: etapa, posicao: primeiraPosicaoVazia(inspecao, modulo, etapa), concluida: false };
+    return inspecao[chave];
   }
   // Garante a amostra da posicao (cria as intermediarias em branco com
-  // codigo S01..S50, sem tocar nas existentes nem nos outros indicadores).
-  function garantirAmostraSulcacao(inspecao, posicao, gerarId) {
-    if (!Array.isArray(inspecao.sulcacaoAmostras)) inspecao.sulcacaoAmostras = [];
-    var lista = inspecao.sulcacaoAmostras;
+  // codigo do modulo 01..50, sem tocar nas existentes nem nos outros
+  // indicadores/observacoes).
+  function garantirAmostra(inspecao, modulo, posicao, gerarId) {
+    var cfg = MODULOS_AMOSTRAS[modulo];
+    if (!cfg) return null;
+    if (!Array.isArray(inspecao[cfg.lista])) inspecao[cfg.lista] = [];
+    var lista = inspecao[cfg.lista];
     while (lista.length <= posicao && lista.length < MAX_AMOSTRAS_POR_MODULO) {
       var n = lista.length;
-      var codigo = codigoSulcacao(n);
+      var codigo = codigoAmostraModulo(modulo, n);
       if (lista.some(function (a) { return String(a.codigo || '').toUpperCase() === codigo; })) {
         codigo = codigo + ' (sequencial)';
       }
-      lista.push(amostraModuloVazia('sulcacao', codigo,
-        gerarId ? gerarId() : 'sulcacao-seq-' + (n + 1)));
+      lista.push(amostraModuloVazia(modulo, codigo,
+        gerarId ? gerarId() : modulo + '-seq-' + (n + 1)));
     }
     return lista[posicao] || null;
   }
-  function amostraAtualColetaSulcacao(inspecao) {
-    var estado = estadoColetaSulcacao(inspecao);
-    var lista = listaModulo(inspecao, 'sulcacao') || [];
+  function amostraAtualColeta(inspecao, modulo) {
+    var estado = estadoColeta(inspecao, modulo);
+    var lista = listaModulo(inspecao, modulo) || [];
     return lista[estado.posicao] || null;
   }
   // Volta/avanca para uma etapa (corrigir): comeca na primeira posicao
-  // vazia dela, ou em S01 se ja estiver completa. Nao apaga nada.
-  function definirEtapaSulcacao(inspecao, etapaIdx) {
-    var estado = estadoColetaSulcacao(inspecao);
-    estado.etapa = Math.min(ETAPAS_SULCACAO.length - 1, Math.max(0, Math.floor(etapaIdx) || 0));
-    estado.posicao = primeiraPosicaoVaziaSulcacao(inspecao, estado.etapa);
+  // vazia dela, ou na primeira amostra se ja estiver completa. Nao apaga nada.
+  function definirEtapa(inspecao, modulo, etapaIdx) {
+    var estado = estadoColeta(inspecao, modulo);
+    estado.etapa = Math.min(etapasModulo(modulo).length - 1,
+      Math.max(0, Math.floor(etapaIdx) || 0));
+    estado.posicao = primeiraPosicaoVazia(inspecao, modulo, estado.etapa);
     estado.concluida = false;
     return estado;
   }
-  function avancarColetaSulcacao(inspecao) {
-    var estado = estadoColetaSulcacao(inspecao);
+  function avancarColeta(inspecao, modulo) {
+    var estado = estadoColeta(inspecao, modulo);
     var resultado = { etapaAnterior: estado.etapa, posicaoAnterior: estado.posicao,
       avancouEtapa: false, concluida: false };
     if (estado.posicao < MAX_AMOSTRAS_POR_MODULO - 1) {
       estado.posicao++;
-    } else if (estado.etapa < ETAPAS_SULCACAO.length - 1) {
+    } else if (estado.etapa < etapasModulo(modulo).length - 1) {
       estado.etapa++; estado.posicao = 0; resultado.avancouEtapa = true;
     } else {
       estado.concluida = true; resultado.concluida = true;
@@ -295,38 +356,51 @@
     return resultado;
   }
   // Registra o valor da etapa/posicao atual e avanca uma posicao (na
-  // posicao 50, avanca para a proxima etapa; no fim do paralelismo,
+  // posicao 50, avanca para a proxima etapa; no fim da ultima etapa,
   // conclui). Valor vazio/invalido nao registra nem avanca.
-  function registrarValorSequencialSulcacao(inspecao, valor, gerarId) {
-    var estado = estadoColetaSulcacao(inspecao);
+  function registrarValorSequencial(inspecao, modulo, valor, gerarId) {
+    var estado = estadoColeta(inspecao, modulo);
     if (estado.concluida) return { ok: false, motivo: 'concluida', estado: estado };
     if (num(valor) === null) return { ok: false, motivo: 'vazio', estado: estado };
-    var etapa = ETAPAS_SULCACAO[estado.etapa];
-    var amostra = garantirAmostraSulcacao(inspecao, estado.posicao, gerarId);
+    var etapa = etapasModulo(modulo)[estado.etapa];
+    var amostra = garantirAmostra(inspecao, modulo, estado.posicao, gerarId);
     amostra[etapa.campo] = String(valor).trim();
-    var avanco = avancarColetaSulcacao(inspecao);
+    var avanco = avancarColeta(inspecao, modulo);
     return { ok: true, campo: etapa.campo, codigo: amostra.codigo,
       etapaAnterior: avanco.etapaAnterior, posicaoAnterior: avanco.posicaoAnterior,
       avancouEtapa: avanco.avancouEtapa, concluida: avanco.concluida, estado: estado };
   }
   // Pular explicitamente: avanca sem preencher e sem contar como
   // preenchido (o valor que ja existia na posicao, se houver, fica).
-  function pularSequencialSulcacao(inspecao) {
-    var estado = estadoColetaSulcacao(inspecao);
+  function pularSequencial(inspecao, modulo) {
+    var estado = estadoColeta(inspecao, modulo);
     if (estado.concluida) return { ok: false, motivo: 'concluida', estado: estado };
-    var avanco = avancarColetaSulcacao(inspecao);
+    var avanco = avancarColeta(inspecao, modulo);
     return { ok: true, pulou: true, etapaAnterior: avanco.etapaAnterior,
       posicaoAnterior: avanco.posicaoAnterior, avancouEtapa: avanco.avancouEtapa,
       concluida: avanco.concluida, estado: estado };
   }
   // Voltar uma posicao (corrigir o valor anterior), sem apagar nada.
-  function voltarSequencialSulcacao(inspecao) {
-    var estado = estadoColetaSulcacao(inspecao);
+  function voltarSequencial(inspecao, modulo) {
+    var estado = estadoColeta(inspecao, modulo);
     estado.concluida = false;
     if (estado.posicao > 0) estado.posicao--;
     else if (estado.etapa > 0) { estado.etapa--; estado.posicao = MAX_AMOSTRAS_POR_MODULO - 1; }
     return estado;
   }
+  // Atalhos do Modulo 03 (compatibilidade com o comportamento ja publicado).
+  function contagemEtapasSulcacao(inspecao) { return contagemEtapas(inspecao, 'sulcacao'); }
+  function estadoColetaSulcacao(inspecao) { return estadoColeta(inspecao, 'sulcacao'); }
+  function garantirAmostraSulcacao(inspecao, posicao, gerarId) {
+    return garantirAmostra(inspecao, 'sulcacao', posicao, gerarId);
+  }
+  function amostraAtualColetaSulcacao(inspecao) { return amostraAtualColeta(inspecao, 'sulcacao'); }
+  function definirEtapaSulcacao(inspecao, etapaIdx) { return definirEtapa(inspecao, 'sulcacao', etapaIdx); }
+  function registrarValorSequencialSulcacao(inspecao, valor, gerarId) {
+    return registrarValorSequencial(inspecao, 'sulcacao', valor, gerarId);
+  }
+  function pularSequencialSulcacao(inspecao) { return pularSequencial(inspecao, 'sulcacao'); }
+  function voltarSequencialSulcacao(inspecao) { return voltarSequencial(inspecao, 'sulcacao'); }
 
   var MODULOS = {
     muda: 'Procedência e Qualidade da Muda (TCPM)',
@@ -469,6 +543,12 @@
     listaModulo: listaModulo, podeAdicionarAmostra: podeAdicionarAmostra,
     percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
     amostrasDoModulo: amostrasDoModulo, resumoModulo: resumoModulo,
+    ETAPAS_POR_MODULO: ETAPAS_POR_MODULO, etapasModulo: etapasModulo,
+    codigoAmostraModulo: codigoAmostraModulo, contagemEtapas: contagemEtapas,
+    estadoColeta: estadoColeta, garantirAmostra: garantirAmostra,
+    amostraAtualColeta: amostraAtualColeta, definirEtapa: definirEtapa,
+    registrarValorSequencial: registrarValorSequencial,
+    pularSequencial: pularSequencial, voltarSequencial: voltarSequencial,
     ETAPAS_SULCACAO: ETAPAS_SULCACAO, codigoSulcacao: codigoSulcacao,
     contagemEtapasSulcacao: contagemEtapasSulcacao,
     estadoColetaSulcacao: estadoColetaSulcacao,
