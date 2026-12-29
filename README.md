@@ -92,7 +92,7 @@ raiz do repositório e ativar o Pages na branch principal.
    botões de etapa; valores nas amostras **T01–T50** correspondentes. O
    campo **Total avaliado** não entra na sequência: continua editável
    individualmente, e o denominador dos percentuais segue configurável
-   pelo Administrador, sem presumir.
+   pelo Administrador; sem o Total avaliado preenchido, os percentuais usam o número de gemas da própria amostra (mesma base das gemas viáveis calculadas), para os danos editados sempre aparecerem na tabela (quantidade e %), no resultado, no resumo e no relatório.
 5. **Distribuição (TCPL)** — até **50 amostras** próprias por inspeção.
    Gemas viáveis/m 10–30, cana 1,2–3,0 kg/m/L (unidade marcada como
    pendente de validação, como no prompt), 10–25 t/ha. **Total de gemas
@@ -179,9 +179,12 @@ Salvamento automático local e retomada de inspeção inacabada.
 - **Login/perfis são controle local**, sem senha e sem segurança real:
   Administrador/Auditor/Responsável técnico/Consulta gerencial apenas liberam
   ou travam a edição neste aparelho. Não é autenticação de servidor nem RLS.
-- **Denominador do tolete:** o formulário não define o denominador dos
-  percentuais; o Administrador configura na tela de Inspeções (campo “Total
-  avaliado” de cada amostra ou número de gemas). O app não presume.
+- **Denominador do tolete:** o Administrador configura na tela de Inspeções
+  (campo “Total avaliado” de cada amostra ou número de gemas). Como o Total
+  avaliado não entra na coleta sequencial, sem ele preenchido os percentuais
+  usam o número de gemas da própria amostra — assim arranquio, rachadura,
+  broca e intumescidas editados sempre aparecem (quantidade e %) na tabela,
+  no resultado da amostra, no resumo e no relatório.
 - Fotos são reduzidas (máx. 1280 px) para caber no armazenamento do aparelho;
   muitas inspeções com fotos podem encher a memória — exporte o backup.
 - GPS, câmera e instalação dependem de permissão do aparelho/navegador.

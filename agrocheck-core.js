@@ -32,12 +32,22 @@
     return { rotulo: 'RUIM', classe: 'ruim' };
   }
 
-  // Denominador dos percentuais do tolete: configuravel pelo administrador,
-  // sem presumir. 'totalAvaliado' = campo explicito; 'numGemas' = gemas do tolete.
+  // Denominador dos percentuais do tolete: configuravel pelo administrador.
+  // 'totalAvaliado' = campo explicito de cada amostra; 'numGemas' = gemas
+  // do tolete. Correcao 2026-12-29 (relato: danos editados nao apareciam):
+  // a coleta sequencial nao pede o Total avaliado, entao no modo
+  // 'totalAvaliado' sem esse campo preenchido o denominador caia em null e
+  // arranquio/rachadura/broca/intumescidas (e viaveis %) sumiam da tabela,
+  // do resultado, do resumo e do relatorio, mesmo editados e salvos.
+  // Agora, sem Total avaliado valido, usa o Numero de gemas da propria
+  // amostra (mesma base da subtracao das gemas viaveis); com Total
+  // avaliado preenchido, ele continua mandando no modo 'totalAvaliado'.
   function denominadorTolete(amostra, config) {
     var t = (amostra && amostra.tolete) || {};
     var modo = (config && config.denominadorTolete) || 'totalAvaliado';
-    return num(modo === 'numGemas' ? t.numGemas : t.totalAvaliado);
+    if (modo === 'numGemas') return num(t.numGemas);
+    var total = num(t.totalAvaliado);
+    return (total !== null && total > 0) ? total : num(t.numGemas);
   }
 
   // Modulo 02 (Muda/TCPM): lista propria de amostras, ate 50 por inspecao.
@@ -689,7 +699,7 @@
       valor: function (a) { return num(a.danosRachadura); } },
     { modulo: 'tolete', chave: 'danosBroca', rotulo: 'Broca', indicador: 'tolete.brocaPct',
       valor: function (a) { return num(a.danosBroca); } },
-    { modulo: 'tolete', chave: 'intumescidas', rotulo: 'Entumescidas', indicador: 'tolete.intumescidasPct',
+    { modulo: 'tolete', chave: 'intumescidasTolete', rotulo: 'Entumescidas', indicador: 'tolete.intumescidasPct',
       valor: function (a) { return num(a.intumescidas); } },
     { modulo: 'distribuicao', chave: 'totalGemasMetroCalc', rotulo: 'Total de Gemas (m/L)', indicador: null,
       valor: function (a) { return totalGemasDistribuicao(a); } },

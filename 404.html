@@ -294,9 +294,9 @@ function renderInspecoes(el){
     }).join('')+'</div>':'<p>Nenhuma inspeção ainda. Toque em <strong>Nova inspeção</strong> para começar.</p>')+
     '</div>'+
     '<div class="cartao"><h2>Configuração (Administrador)</h2>'+
-    '<p class="ajuda">Denominador dos percentuais de qualidade do tolete (gemas viáveis e danos). O formulário não define esse denominador, por isso ele é configurável aqui — o aplicativo não presume.</p>'+
+    '<p class="ajuda">Denominador dos percentuais de qualidade do tolete (gemas viáveis e danos). O formulário não define esse denominador, por isso ele é configurável aqui — sem o Total avaliado preenchido, usa o número de gemas da própria amostra (mesma base das gemas viáveis calculadas), para os danos editados sempre aparecerem.</p>'+
     '<div class="campo"><label>Denominador do tolete</label><select id="cfg-denominador" '+(estado.perfil==='Administrador'?'':'disabled')+'>'+
-    '<option value="totalAvaliado" '+(estado.config.denominadorTolete==='totalAvaliado'?'selected':'')+'>Campo “Total avaliado” de cada amostra</option>'+
+    '<option value="totalAvaliado" '+(estado.config.denominadorTolete==='totalAvaliado'?'selected':'')+'>Campo “Total avaliado” de cada amostra (sem ele, número de gemas)</option>'+
     '<option value="numGemas" '+(estado.config.denominadorTolete==='numGemas'?'selected':'')+'>Número de gemas do tolete</option></select></div>'+
     (estado.perfil==='Administrador'?'':'<p class="ajuda">Somente o perfil Administrador altera esta configuração (controle local, neste aparelho).</p>')+
     '</div>';
@@ -405,6 +405,14 @@ function celulaPct(valor,min,max){
   if(valor===null||valor===undefined) return '—';
   return '<span class="st-'+C.statusValor(valor,min,max)+'">'+fmt(valor,1)+'%</span>';
 }
+// Danos do tolete na tabela: mostra a quantidade editada E o percentual,
+// para o valor digitado nunca sumir da tela (antes so o % aparecia e,
+// sem denominador, a celula ficava em branco mesmo com o dano salvo).
+function celulaDanoTolete(a,campo,percentual){
+  var bruto=a? a[campo] : '';
+  if(bruto===null||bruto===undefined||String(bruto).trim()==='') return '—';
+  return esc(String(bruto).replace('.',','))+' ('+celulaPct(percentual,null,5)+')';
+}
 function valorCalculadoHTML(amostra,modulo,chave){
   // Campos calculados (somente leitura): Gemas viaveis do tolete, Total
   // de gemas por metro e Cana plantada (t/ha) da distribuicao. Sem base,
@@ -471,10 +479,10 @@ var MODULOS_UI={
      if(v===null) return '—';
      var pctV=C.percentuaisTolete(a,estado.config).viaveisPct;
      return esc(String(v).replace('.',','))+(pctV===null?'':' ('+celulaPct(pctV,80,null)+')');}},
-   {rotulo:'Arranquio',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).arranquioPct,null,5);}},
-   {rotulo:'Rachadura',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).rachaduraPct,null,5);}},
-   {rotulo:'Broca',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).brocaPct,null,5);}},
-   {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).intumescidasPct,null,5);}},
+   {rotulo:'Arranquio',valor:function(a){return celulaDanoTolete(a,'danosArranquio',C.percentuaisTolete(a,estado.config).arranquioPct);}},
+   {rotulo:'Rachadura',valor:function(a){return celulaDanoTolete(a,'danosRachadura',C.percentuaisTolete(a,estado.config).rachaduraPct);}},
+   {rotulo:'Broca',valor:function(a){return celulaDanoTolete(a,'danosBroca',C.percentuaisTolete(a,estado.config).brocaPct);}},
+   {rotulo:'Intumescidas',valor:function(a){return celulaDanoTolete(a,'intumescidas',C.percentuaisTolete(a,estado.config).intumescidasPct);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
  distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'as Gemas viáveis por metro linear',focoPreencha:'as gemas viáveis por metro linear',nota:'<strong>Total de gemas por metro e Cana plantada (t/ha) não são editáveis: são calculados automaticamente</strong> — total = gemas viáveis + gemas inviáveis; cana (t/ha) = Peso (kg/m/L) × 8.000 ÷ 1.000 (ex.: peso 2,0 → 16,0 t/ha) — e atualizam na hora conforme você edita viáveis, inviáveis e peso.',
   campos:[
@@ -505,9 +513,15 @@ function proximoCodigo(i,modulo){
 }
 function resultadoAmostraHTML(amostra,modulo){
   var embrulhada={}; embrulhada[modulo]=amostra;
+  var brutoTolete={'tolete.viaveisPct':C.gemasViaveisTolete(amostra),
+    'tolete.arranquioPct':amostra.danosArranquio,'tolete.rachaduraPct':amostra.danosRachadura,
+    'tolete.brocaPct':amostra.danosBroca,'tolete.intumescidasPct':amostra.intumescidas};
   var linhas=C.INDICADORES.filter(function(ind){return ind.modulo===modulo;}).map(function(ind){
     var v=ind.valor(embrulhada,estado.config), s=C.statusValor(v,ind.min,ind.max);
-    return '<tr><td>'+esc(ind.nome)+'</td><td>'+esc(C.padraoTexto(ind))+'</td><td>'+(v===null?'—':fmt(v)+' '+esc(ind.unidade))+'</td>'+
+    var bruto=(modulo==='tolete'&&brutoTolete[ind.id]!==undefined&&brutoTolete[ind.id]!==null&&String(brutoTolete[ind.id]).trim()!=='')
+      ? esc(String(brutoTolete[ind.id]).replace('.',','))+' un. ('+(v===null?'—':fmt(v)+' %')+')'
+      : (v===null?'—':fmt(v)+' '+esc(ind.unidade));
+    return '<tr><td>'+esc(ind.nome)+'</td><td>'+esc(C.padraoTexto(ind))+'</td><td>'+bruto+'</td>'+
       '<td>'+(s?'<span class="st-'+s+'">'+(s==='dentro'?'✔ Dentro':s==='abaixo'?'⬇ Abaixo':'⬆ Acima')+'</span>':'<span class="ajuda">sem dado</span>')+'</td></tr>';
   }).join('');
   if(modulo==='distribuicao'){
@@ -573,7 +587,7 @@ function painelSequencialHTML(i,modulo){
   }).join(' → ');
   var nota=modulo==='tolete'
     ? ' O campo <strong>Total avaliado</strong> continua editável individualmente em cada amostra abaixo; '+
-      'o denominador dos percentuais segue a configuração do Administrador, sem presumir. '+
+      'o denominador dos percentuais segue a configuração do Administrador (sem Total avaliado, o número de gemas da amostra). '+
       '<strong>Gemas viáveis não é etapa editável: aparece calculado automaticamente</strong> '+
       '(número de gemas − arranquio − rachadura − broca − intumescidas) conforme os danos são editados.'
     : modulo==='distribuicao'
