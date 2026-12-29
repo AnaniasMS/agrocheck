@@ -12,7 +12,8 @@ raiz do repositório e ativar o Pages na branch principal.
 - `index.html` — aplicativo completo (interface dos 8 módulos).
 - `404.html` — cópia idêntica do `index.html` (links diretos no GitHub Pages).
 - `agrocheck-core.js` — núcleo de cálculos (padrões, conformidade, classificação).
-- `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — instalação PWA e offline.
+- `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` — instalação PWA e offline (ícones gerados do logo AgroSM).
+- `logo-agrosm.png` — logo AgroSM (verde escuro/verde cana e dourado) exibido no cabeçalho do app; as cores do aplicativo seguem essa paleta. O relatório/PDF mantém o formato oficial da usina.
 - `testes/teste-calculos.js` — testes dos cálculos, limite de 50/migração/conformidade de cada módulo (`node testes/teste-calculos.js`).
 - `testes/teste-interface.js` — smoke test da interface (`node testes/teste-interface.js`).
 
