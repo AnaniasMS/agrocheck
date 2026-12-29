@@ -147,7 +147,8 @@ raiz do repositório e ativar o Pages na branch principal.
    representa %, local, cana soca, variedade, idade (m), colheita no talhão,
    distância (km), porte da cana (m), observação — campo sem correspondente
    no app fica com traço, sem inventar), **RESULTADOS** por módulo (itens de
-   inspeção, parâmetros da qualidade/padrão, % dentro, % fora padrão, status
+   inspeção, parâmetros da qualidade/padrão em azul, % fora padrão,
+   % padrão, status (nessa ordem, como o modelo)
    e gráfico velocímetro com legenda ao lado de cada módulo), legenda e
    assinaturas **RESPONSÁVEL TÉCNICO / RESPONSÁVEL PELA UF**; página 2 (A4
    retrato) com **Foto 01 a Foto 08** em grade de 2 colunas com legenda;
@@ -156,8 +157,11 @@ raiz do repositório e ativar o Pages na branch principal.
    folha vertical**, com as colunas dos 4 módulos lado a lado (código,
    nomenclatura, talhão, amostra; muda, sulcação/cobrição, tolete e
    distribuição, com os campos calculados), as 50 amostras em linhas,
-   cabeçalhos abreviados na vertical, margens mínimas e fonte compacta
-   para caber sem cortar coluna nem linha; linhas **QUANTIDADE** e
+   agrupamentos por extenso (Procedência e Qualidade da Muda (TCPM) etc.,
+   subgrupo Danos na Gema por Tolete), cabeçalhos horizontais quebrados,
+   margens mínimas e fonte compacta para caber sem cortar coluna nem
+   linha; bloco de parâmetros colorido como o modelo (quantidade cinza,
+   parâmetros amarelo/azul, dentro/abaixo/acima em verde); linhas **QUANTIDADE** e
    **MÉDIA** e bloco **PARÂMETROS DA QUALIDADE** (dentro do esperado /
    abaixo do limite inferior / acima do limite superior por coluna) na
    mesma folha. Rodapé com Pag. x/3 e FSG-AUDI-0004 / R-00.

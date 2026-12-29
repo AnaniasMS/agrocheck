@@ -84,51 +84,67 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
   #relatorio table{width:100%;border-collapse:collapse;font-size:8.5pt}
   #relatorio th,#relatorio td{border:1px solid #333;padding:2.5px 5px;vertical-align:middle}
   #relatorio th{background:#d9d9d9;text-align:center}
-  .cab-modelo td{padding:3px 6px}
-  .cab-logo{width:15%;text-align:center;font-weight:800;color:#1d4ed8;font-size:13pt;line-height:1.05}
-  .cab-logo small{display:block;color:#15803d;font-size:7.5pt;letter-spacing:1px}
-  .cab-empresa{text-align:center;font-weight:700;font-size:9.5pt;line-height:1.5}
-  .cab-unidade{width:24%;text-align:center;font-weight:800;background:#d9d9d9;font-size:10pt}
-  .cab-titulo{background:#bfbfbf;font-weight:800;text-align:center;font-size:10.5pt}
-  .cab-data{width:24%;font-size:8.5pt}
-  .classificacao-geral{display:flex;align-items:center;gap:14px;border:1px solid #333;background:#e7e6e6;padding:8px 14px;margin-top:6px}
-  .classificacao-geral .titulo{font-size:19pt;font-weight:800;letter-spacing:.5px;flex:1}
-  .classificacao-geral .resultado{font-size:13pt;font-weight:800;margin-top:4px}
-  .pontos{border:1px solid #333;padding:8px 12px;margin-top:6px;min-height:74px}
+  .cab-modelo td{padding:2px 6px}
+  .cab-logo{width:13%;text-align:center;padding:1px}
+  .cab-empresa{text-align:center;font-weight:700;font-size:9.5pt;line-height:1.55}
+  .cab-unidade{width:23%;text-align:center;font-weight:800;background:#bfbfbf;font-size:10pt}
+  .cab-titulo{background:#bfbfbf;font-weight:800;text-align:center;font-size:10pt}
+  .cab-data{width:23%;font-size:8.5pt;padding:0!important}
+  .cab-data table{font-size:8.5pt}
+  .cab-data td{border:0;border-bottom:1px solid #333;padding:1.5px 6px}
+  .cab-data tr:last-child td{border-bottom:0}
+  .classificacao-geral{display:flex;align-items:stretch;border:1px solid #333;margin-top:4px}
+  .classificacao-geral .titulo{background:#e7e6e6;font-size:19pt;font-weight:800;letter-spacing:.5px;
+    flex:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
+  .classificacao-geral .resultado{font-size:11pt;font-weight:800;margin-top:5px}
+  .classificacao-geral .grafico-geral{flex:1;position:relative;text-align:right;padding:2px 8px 0 0}
+  .pontos{border:1px solid #333;padding:10px 12px;margin-top:4px;min-height:86px;font-size:9.5pt}
   .pontos p{margin:2px 0}.pontos ul{margin:2px 0 8px;padding-left:18px}
-  .local-rotulo{text-align:center;font-weight:700;letter-spacing:4px;width:22%}
-  .detalhe-local td{width:50%}
-  .resultados td.modulo{font-weight:800;text-align:center;width:15%}
+  .local-rotulo{text-align:center;font-weight:700;letter-spacing:5px;width:21%}
+  .resultados{font-size:8pt;line-height:1.18}
+  .resultados td{padding:1.6px 4px}
+  .resultados td.modulo{font-weight:800;text-align:center;width:13.5%}
   .resultados td.num{text-align:center;white-space:nowrap}
-  .resultados td.grafico{width:27%;text-align:center}
-  .legenda-modelo{font-size:7.5pt;text-align:left;line-height:1.45}
-  .legenda-modelo .quad{display:inline-block;width:9px;height:9px;border:1px solid #333;margin-right:4px;vertical-align:-1px}
-  .status-check{display:inline-block;width:17px;height:17px;line-height:17px;border-radius:50%;color:#fff;font-weight:800;text-align:center}
-  .status-check.otimo{background:#16a34a}.status-check.bom{background:#84cc16}
-  .status-check.regular{background:#f59e0b}.status-check.ruim{background:#dc2626}
-  .rodape-modelo{display:flex;justify-content:space-between;font-size:8pt;margin-top:8px}
-  .assinaturas-modelo{display:flex;gap:18px;align-items:flex-end;margin-top:6px}
-  .assinaturas-modelo .legenda-caixa{border:1px solid #333;padding:4px 8px}
-  .assinaturas-modelo .assinatura{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center;font-size:8pt}
-  .fotos-modelo{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #333;margin-top:6px}
+  .resultados td.padrao{color:#0000ff;font-weight:800;text-align:center;white-space:nowrap}
+  .resultados td.detalhe{font-size:8pt}
+  .resultados td.grafico{width:34%;text-align:right;position:relative;vertical-align:top;padding:2px 6px 0 0}
+  .grafico .legenda-modelo,.grafico-geral .legenda-modelo{position:absolute;left:4px;top:3px}
+  .legenda-modelo{background:#ffffcc;border:1px solid #333;font-size:6.8pt;text-align:left;
+    line-height:1.5;padding:2px 5px 2px 14px;position:relative;display:inline-block}
+  .legenda-modelo .legenda-rotulo{position:absolute;left:2px;top:50%;transform:translateY(-50%) rotate(180deg);
+    writing-mode:vertical-rl;font-weight:800;font-size:6pt;letter-spacing:1px}
+  .legenda-modelo .ponto{display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #666;
+    margin:0 3px;vertical-align:-1px}
+  .status-check{display:inline-block;width:16px;height:16px;line-height:16px;border-radius:50%;color:#fff;font-weight:800;text-align:center}
+  .status-check.otimo{background:#2e9e5b}.status-check.bom{background:#7fb069}
+  .status-check.regular{background:#e3b505}.status-check.ruim{background:#dc2626}
+  .rodape-modelo{display:flex;justify-content:space-between;font-size:7.5pt;margin-top:6px}
+  .assinaturas-modelo{display:flex;gap:18px;align-items:flex-end;margin-top:4px}
+  .assinaturas-modelo .legenda-caixa .legenda-modelo{font-size:8pt;line-height:1.65;padding:3px 8px 3px 16px}
+  .assinaturas-modelo .assinatura{flex:1;border-top:1px solid #000;padding-top:3px;text-align:center;font-size:7.5pt}
+  .fotos-modelo{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #333;margin-top:4px}
   .foto-modelo{border:1px solid #333}
-  .foto-modelo .quadro{height:158px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+  .foto-modelo .quadro{height:52mm;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
   .foto-modelo img{width:100%;height:100%;object-fit:cover;display:block}
-  .foto-modelo .legenda{border-top:1px solid #333;text-align:center;font-size:8pt;padding:3px 6px;min-height:22px}
-  .foto-modelo .legenda small{display:block;color:#444}
+  .foto-modelo .legenda{border-top:1px solid #333;text-align:center;font-size:8pt;font-weight:700;padding:2.5px 6px;min-height:20px}
+  .foto-modelo .legenda small{display:block;color:#444;font-weight:400}
   .titulo-dados{background:#d9d9d9;border:1px solid #333;text-align:center;font-weight:800;font-size:10pt;padding:3px}
   /* Dados coletados: UMA folha vertical com os 4 modulos lado a lado
-     (24 colunas). Fonte pequena, cabecalhos verticais e colunas estreitas
-     proporcionais para caber sem cortar coluna nem linha. */
-  table.dados-coletados{font-size:6.8pt;line-height:1.15;table-layout:fixed}
-  table.dados-coletados th,table.dados-coletados td{padding:.9px .5px;text-align:center;overflow:hidden}
-  table.dados-coletados thead th.grupo{font-size:6.2pt;padding:1.5px .5px}
-  table.dados-coletados thead th.cab-vertical{height:27mm;vertical-align:bottom}
-  table.dados-coletados thead th.cab-vertical span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:6.5pt}
-  table.dados-coletados td.vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700}
-  table.dados-coletados tfoot{font-size:6pt}
-  table.dados-coletados tfoot td,table.dados-coletados tfoot th{background:#e2efda;font-weight:700}
-  table.dados-coletados tfoot .rotulo-bloco{text-align:left;font-size:5.8pt}
+     (24 colunas), como a folha 2/2 do modelo: cabecalhos horizontais
+     quebrados, agrupamentos e bloco de parametros colorido no fim. */
+  table.dados-coletados{font-size:7.2pt;line-height:1.12;table-layout:fixed}
+  table.dados-coletados th,table.dados-coletados td{padding:1.1px .5px;text-align:center;overflow:hidden}
+  table.dados-coletados thead th{background:#d9d9d9;font-size:5.9pt;line-height:1.15;word-break:break-word}
+  table.dados-coletados thead th.grupo{font-size:6.4pt;padding:2px .5px}
+  table.dados-coletados td.vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:8pt}
+  table.dados-coletados tfoot{font-size:5.9pt}
+  table.dados-coletados tfoot td,table.dados-coletados tfoot th{font-weight:700}
+  table.dados-coletados tfoot .rotulo-bloco{text-align:left;font-size:5.9pt}
+  table.dados-coletados tfoot tr.quantidade td{background:#bfbfbf}
+  table.dados-coletados tfoot tr.media td{background:#fff}
+  table.dados-coletados tfoot tr.parametros td{background:#ffffcc;color:#0000ff}
+  table.dados-coletados tfoot tr.dentro td{background:#c6efce}
+  table.dados-coletados tfoot tr.abaixo td,table.dados-coletados tfoot tr.acima td{background:#e2efda}
 }
 </style>
 </head>
@@ -1159,23 +1175,25 @@ function compartilharResumo(i,r){
 
 /* ---------- Relatório imprimível / PDF (modelo oficial FSG-AUDI-0004 / R-00) ---------- */
 function legendaModeloHTML(){
-  return '<div class="legenda-modelo"><strong>LEGENDA</strong><br>'+
-   '<span class="quad" style="background:#16a34a"></span>- Ótimo&nbsp;&nbsp;%&nbsp;&nbsp;90&nbsp;&nbsp;e&nbsp;&nbsp;100<br>'+
-   '<span class="quad" style="background:#84cc16"></span>- Bom&nbsp;&nbsp;%&nbsp;&nbsp;70&nbsp;&nbsp;e&nbsp;&nbsp;90<br>'+
-   '<span class="quad" style="background:#f59e0b"></span>- Regular&nbsp;&nbsp;%&nbsp;&nbsp;50&nbsp;&nbsp;e&nbsp;&nbsp;70<br>'+
-   '<span class="quad" style="background:#dc2626"></span>- Ruim&nbsp;&nbsp;%&nbsp;&nbsp;0&nbsp;&nbsp;e&nbsp;&nbsp;50</div>';
+  return '<div class="legenda-modelo"><span class="legenda-rotulo">LEGENDA</span>'+
+   '- Ótimo&nbsp;&nbsp;%<span class="ponto" style="background:#2e9e5b"></span>90&nbsp;&nbsp;e&nbsp;&nbsp;100<br>'+
+   '- Bom&nbsp;&nbsp;%<span class="ponto" style="background:#7fb069"></span>70&nbsp;&nbsp;e&nbsp;&nbsp;90<br>'+
+   '- Regular&nbsp;&nbsp;%<span class="ponto" style="background:#e3b505"></span>50&nbsp;&nbsp;e&nbsp;&nbsp;70<br>'+
+   '- Ruim&nbsp;&nbsp;%<span class="ponto" style="background:#dc2626"></span>0&nbsp;&nbsp;e&nbsp;&nbsp;50</div>';
 }
 // Velocímetro como o do modelo: Ótimo à esquerda (100), Ruim à direita (0).
 function velocimetroHTML(conf,largura){
   var cx=100,cy=96,rO=90,rI=58;
   function ponto(r,valor){ var a=valor/100*Math.PI; return (cx+r*Math.cos(a)).toFixed(1)+','+(cy-r*Math.sin(a)).toFixed(1); }
-  var faixas=[[0,50,'#dc2626','Ruim'],[50,70,'#f59e0b','Regular'],[70,90,'#84cc16','Bom'],[90,100,'#16a34a','Ótimo']];
+  var faixas=[[0,50,'#ed1c24','Ruim'],[50,70,'#f7ecc0','Regular'],[70,90,'#b7d3a8','Bom'],[90,100,'#1e7a46','Ótimo']];
   var partes=faixas.map(function(f){
     var meio=(f[0]+f[1])/2, a=meio/100*Math.PI;
     var lx=(cx+74*Math.cos(a)).toFixed(1), ly=(cy-74*Math.sin(a)+3).toFixed(1);
+    var giro=(90-meio*1.8).toFixed(1);
     return '<path d="M '+ponto(rO,f[0])+' A '+rO+' '+rO+' 0 0 0 '+ponto(rO,f[1])+
      ' L '+ponto(rI,f[1])+' A '+rI+' '+rI+' 0 0 1 '+ponto(rI,f[0])+' Z" fill="'+f[2]+'" stroke="#333" stroke-width="1"/>'+
-     '<text x="'+lx+'" y="'+ly+'" font-size="9.5" font-weight="700" text-anchor="middle" fill="#111">'+f[3]+'</text>';
+     '<text x="'+lx+'" y="'+ly+'" font-size="9" font-weight="700" text-anchor="middle" fill="#111"'+
+     ' transform="rotate('+giro+' '+lx+' '+ly+')">'+f[3]+'</text>';
   }).join('');
   var ponteiro='';
   if(conf!==null&&conf!==undefined&&isFinite(conf)){
@@ -1188,12 +1206,18 @@ function velocimetroHTML(conf,largura){
   return '<svg class="velocimetro" width="'+(largura||170)+'" viewBox="0 0 200 104" role="img" aria-label="Gráfico de classificação">'+partes+ponteiro+'</svg>';
 }
 function cabecalhoModeloHTML(i,id){
+  var logo='<svg width="62" height="56" viewBox="0 0 62 56" role="img" aria-label="Alto Alegre">'+
+   '<circle cx="31" cy="24" r="22" fill="#1b3a8f"/>'+
+   '<path d="M31 5 L46 43 L38.5 43 L31 21 L23.5 43 L16 43 Z" fill="#fff"/>'+
+   '<path d="M14 40 Q31 30 50 8" stroke="#37b24d" stroke-width="3" fill="none"/>'+
+   '<text x="31" y="55" font-size="9" font-weight="800" text-anchor="middle" fill="#1e9e57">ALTO ALEGRE</text></svg>';
   return '<table class="cab-modelo"><tr>'+
-   '<td class="cab-logo" rowspan="2">A<small>ALTO ALEGRE</small></td>'+
-   '<td class="cab-empresa">USINA ALTO ALEGRE S/A-AÇÚCAR E ÁLCOOL<br>AUDITORIA OPERACIONAL-AUDI</td>'+
+   '<td class="cab-logo" rowspan="2">'+logo+'</td>'+
+   '<td class="cab-empresa">USINA ALTO ALEGRE S/A - AÇÚCAR E ÁLCOOL<br>AUDITORIA OPERACIONAL - AUDI</td>'+
    '<td class="cab-unidade">UNIDADE FLORESTA</td></tr>'+
    '<tr><td class="cab-titulo">AVALIAÇÃO DOS PARÂMETROS DA QUALIDADE DO PLANTIO MECANIZADO</td>'+
-   '<td class="cab-data"><strong>DATA:</strong> '+dataBR(id.data)+'<br><strong>Dia da Semana:</strong> '+esc(diaSemana(id.data)||'—')+'</td></tr></table>';
+   '<td class="cab-data"><table><tr><td style="width:38%"><strong>DATA:</strong></td><td>'+dataBR(id.data)+'</td></tr>'+
+   '<tr><td><strong>Dia da Semana:</strong></td><td style="text-align:center">'+esc(diaSemana(id.data)||'-')+'</td></tr></table></td></tr></table>';
 }
 function rodapeModeloHTML(pagina){
   return '<div class="rodape-modelo"><span>AGROCHECK</span><span>Pag. '+pagina+'/3</span><span>FSG-AUDI-0004 / R-00</span></div>';
@@ -1207,24 +1231,40 @@ function montarRelatorio(i){
   function pctModelo(v){ return v===null||v===undefined?'—':fmt(v,0)+' %'; }
 
   /* Página 1: classificação geral, pontos, local, resultados e gráficos */
-  var resultados=rel.modulos.map(function(m){
-    return m.itens.map(function(item,idx){
-      return '<tr>'+(idx===0?'<td class="modulo" rowspan="'+m.itens.length+'">'+esc(m.nome)+'</td>':'')+
-       '<td>'+esc(item.nome)+'</td><td class="num">'+esc(item.unidade)+'</td>'+
-       '<td class="num"><strong>'+esc(item.padrao)+'</strong></td>'+
-       '<td class="num">'+pctModelo(item.pctDentro)+'</td>'+
-       '<td class="num">'+pctModelo(item.pctFora)+'</td>'+
-       '<td class="num">'+(item.status?'<span class="status-check '+item.status.classe+'">✓</span>':'—')+'</td>'+
-       (idx===0?'<td class="grafico" rowspan="'+m.itens.length+'">'+legendaModeloHTML()+velocimetroHTML(m.conformidade,168)+
-         '<div><strong>'+(m.conformidade===null?'sem dados':fmt(m.conformidade,1)+'% — '+(m.classificacao?m.classificacao.rotulo:''))+'</strong></div></td>':'')+
+  var detalhesMuda=[
+    '- Local: <strong>'+val([id.setor,id.lote].filter(Boolean).join(' / '))+'</strong>',
+    '- Cana Soca: <strong>'+val(id.canaSoca)+'</strong> &nbsp;&nbsp; - Variedade: <strong>'+val(id.variedade)+'</strong>',
+    '- Idade (m): <strong>'+val(id.idadeMeses)+'</strong> &nbsp;&nbsp; - Colheita no Talhão: <strong>'+val(id.colheitaTalhao)+'</strong>',
+    '- Distância (km): <strong>'+val(id.distanciaKm)+'</strong> &nbsp;&nbsp; - Porte da Cana (m): <strong>'+val(id.porteM)+'</strong>',
+    '- Observação: <strong>'+val(id.observacoes)+'</strong>'];
+  var resultados=rel.modulos.map(function(m,mi){
+    var detalhes=(mi===0?detalhesMuda:[]);
+    var totalLinhas=m.itens.length+detalhes.length;
+    var linhasDetalhe=detalhes.map(function(d,di){
+      return '<tr>'+(di===0?'<td class="modulo" rowspan="'+totalLinhas+'">'+esc(m.nome)+'</td>':'')+
+       '<td class="detalhe" colspan="6">'+d+'</td>'+
+       (di===0?'<td class="grafico" rowspan="'+totalLinhas+'">'+legendaModeloHTML()+velocimetroHTML(m.conformidade,172)+
+         '<div style="text-align:center"><strong>'+(m.conformidade===null?'sem dados':fmt(m.conformidade,1)+'% — '+(m.classificacao?m.classificacao.rotulo:''))+'</strong></div></td>':'')+
        '</tr>';
     }).join('');
+    var linhasItens=m.itens.map(function(item,idx){
+      return '<tr>'+(idx===0&&!detalhes.length?'<td class="modulo" rowspan="'+totalLinhas+'">'+esc(m.nome)+'</td>':'')+
+       '<td>'+esc(item.nome)+'</td><td class="num">'+esc(item.unidade)+'</td>'+
+       '<td class="padrao">'+esc(item.padrao)+'</td>'+
+       '<td class="num">'+pctModelo(item.pctFora)+'</td>'+
+       '<td class="num">'+pctModelo(item.pctDentro)+'</td>'+
+       '<td class="num">'+(item.status?'<span class="status-check '+item.status.classe+'">✓</span>':'—')+'</td>'+
+       (idx===0&&!detalhes.length?'<td class="grafico" rowspan="'+totalLinhas+'">'+legendaModeloHTML()+velocimetroHTML(m.conformidade,172)+
+         '<div style="text-align:center"><strong>'+(m.conformidade===null?'sem dados':fmt(m.conformidade,1)+'% — '+(m.classificacao?m.classificacao.rotulo:''))+'</strong></div></td>':'')+
+       '</tr>';
+    }).join('');
+    return linhasDetalhe+linhasItens;
   }).join('');
   var pagina1='<div class="folha">'+cabecalhoModeloHTML(i,id)+
    '<div class="classificacao-geral"><div class="titulo">CLASSIFICAÇÃO GERAL'+
    '<div class="resultado">'+(rel.classificacaoGeral?rel.classificacaoGeral.rotulo+' — '+fmt(rel.conformidadeGeral,1)+'% de conformidade':'SEM DADOS')+'</div>'+
    '<div style="font-size:8.5pt;font-weight:400">Inspeção '+esc(i.numero)+' • '+(i.status==='finalizada'?'Finalizada':'Rascunho (não finalizada)')+'</div></div>'+
-   legendaModeloHTML()+velocimetroHTML(rel.conformidadeGeral,205)+'</div>'+
+   '<div class="grafico-geral">'+legendaModeloHTML()+velocimetroHTML(rel.conformidadeGeral,212)+'</div></div>'+
    '<div class="pontos"><p><strong>Pontos Positivos:</strong></p>'+
    (positivos.length?'<ul>'+positivos.map(function(s){
       return '<li>✓ '+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
@@ -1233,23 +1273,19 @@ function montarRelatorio(i){
    (atencao.length?'<ul>'+atencao.map(function(s){
       return '<li>✓ '+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão — '+s.abaixo+' abaixo, '+s.acima+' acima (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
       :'<p>✓ —</p>')+'</div>'+
-   '<table style="margin-top:6px"><tr><td class="local-rotulo" rowspan="2">L O C A L</td>'+
-   '<th>Nomenclatura</th><th>Dist. (km)</th><th>Área Plantada (ha)</th><th>% Área Carreador</th><th>Área Útil (ha)</th></tr>'+
-   '<tr><td style="text-align:center">'+val(id.nomenclatura)+'</td><td style="text-align:center">'+val(id.distanciaKm)+'</td>'+
-   '<td style="text-align:center">'+val(id.areaPlantada)+'</td><td style="text-align:center">—</td>'+
+   '<table style="margin-top:4px"><tr><td class="local-rotulo" rowspan="3">L O C A L</td>'+
+   '<th>Nomenclatura</th><th style="width:8%">Dist. (km)</th><th style="width:9%">Área Plantada (ha)</th>'+
+   '<th style="width:7%">% Área Carreador</th><th style="width:8%">Área Útil (ha)</th></tr>'+
+   '<tr><td>- '+val(id.nomenclatura)+'</td><td style="text-align:center">'+val(id.distanciaKm)+'</td>'+
+   '<td style="text-align:center">'+val(id.areaPlantada)+'</td><td style="text-align:center">-</td>'+
    '<td style="text-align:center">'+val(id.areaUtil)+'</td></tr>'+
-   '<tr><td colspan="3">- Talhões Avaliados ====&gt; <strong>'+(id.talhao?1:0)+'</strong></td>'+
-   '<td colspan="3">Representa =&gt; <strong>—</strong></td></tr></table>'+
-   '<table class="detalhe-local"><tr><td>- Local: <strong>'+val([id.setor,id.lote,id.talhao].filter(Boolean).join(' / '))+'</strong></td>'+
-   '<td>- Talhão: <strong>'+val(id.talhao)+'</strong></td></tr>'+
-   '<tr><td>- Cana Soca: <strong>'+val(id.canaSoca)+'</strong></td><td>- Variedade: <strong>'+val(id.variedade)+'</strong></td></tr>'+
-   '<tr><td>- Idade (m): <strong>'+val(id.idadeMeses)+'</strong></td><td>- Colheita no Talhão: <strong>'+val(id.colheitaTalhao)+'</strong></td></tr>'+
-   '<tr><td>- Distância (km): <strong>'+val(id.distanciaKm)+'</strong></td><td>- Porte da Cana (m): <strong>'+val(id.porteM)+'</strong></td></tr>'+
-   '<tr><td>- Tipo de Plantio: <strong>'+val(id.tipoPlantio)+'</strong></td><td>- GPS: <strong>'+val(id.gps)+'</strong></td></tr>'+
-   '<tr><td colspan="2">- Observação: <strong>'+val(id.observacoes)+'</strong></td></tr></table>'+
-   '<table class="resultados" style="margin-top:6px"><thead>'+
-   '<tr><th colspan="2">ITENS DE INSPEÇÃO</th><th colspan="2">PARÂMETROS DA QUALIDADE</th><th colspan="3">RESULTADOS</th><th>GRÁFICOS</th></tr>'+
-   '<tr><th>Módulo</th><th>Item</th><th>un.</th><th>Padrão</th><th>% Dentro</th><th>% Fora Padrão</th><th>Status</th><th></th></tr></thead>'+
+   '<tr><td>- Talhões Avaliados ====&gt; &nbsp;&nbsp;<strong>'+(id.talhao?1:0)+'</strong>'+
+   ' &nbsp;&nbsp;&nbsp;&nbsp; Representa =&gt; &nbsp;<strong>0,00%</strong></td>'+
+   '<td></td><td style="text-align:center">-</td><td style="text-align:center">-</td><td style="text-align:center">-</td></tr></table>'+
+   '<table class="resultados" style="margin-top:4px"><thead>'+
+   '<tr><th colspan="2">ITENS DE INSPEÇÃO</th><th colspan="2">PARÂMETROS DA<br>QUALIDADE</th>'+
+   '<th colspan="3">RESULTADOS</th><th>GRÁFICOS</th></tr>'+
+   '<tr><th></th><th></th><th></th><th></th><th>% Fora<br>Padrão</th><th>%<br>Padrão</th><th>Status</th><th></th></tr></thead>'+
    '<tbody>'+resultados+'</tbody></table>'+
    '<div class="assinaturas-modelo"><div class="legenda-caixa">'+legendaModeloHTML()+'</div>'+
    '<div class="assinatura">'+esc(i.responsavelInspecao||'')+'<br>RESPONSÁVEL TÉCNICO</div>'+
@@ -1274,59 +1310,53 @@ function montarRelatorio(i){
      Cabeçalhos abreviados na vertical (nome completo no title) e colunas
      estreitas proporcionais para não cortar coluna nem linha. */
   var colunas=rel.dados.colunas;
-  var rotulosCurtos={altura:'Altura (cm)',diametro:'Diâmetro (mm)',totalGemas:'Total gemas',
-    brocadas:'Brocadas',intumescidas:'Intumescidas',profundidade:'Sulcação (cm)',
+  var rotulosCurtos={altura:'Altura (cm)',diametro:'Diâmetro (mm)',totalGemas:'Total Gemas',
+    brocadas:'Broca',intumescidas:'Entumescidas',profundidade:'Sulcação (cm)',
     cobricao:'Cobrição (cm)',paralelismo:'Paralelismo (m)',comprimento:'Comprimento (cm)',
-    numGemas:'Gemas/tolete',viaveisCalc:'Viáveis (calc.)',danosArranquio:'Arranquio',
-    danosRachadura:'Rachadura',danosBroca:'Broca',intumescidasTolete:'Intumescidas',
-    totalGemasMetroCalc:'Total/m (calc.)',inviaveisMetro:'Inviáveis/m',
-    viaveisMetro:'Viáveis/m',pesoKgMetro:'Peso (kg/m/L)',tonHaCalc:'Cana t/ha (calc.)'};
-  var gruposDados=[
-    {nome:'MUDA (TCPM)',inicio:0,fim:5},
-    {nome:'SULCAÇÃO/COBRIÇÃO (TCPL)',inicio:5,fim:8},
-    {nome:'TOLETE (TCPL)',inicio:8,fim:15},
-    {nome:'DISTRIBUIÇÃO (TCPL)',inicio:15,fim:20}];
+    numGemas:'Total Gemas por tolete',viaveisCalc:'Total Gemas Viáveis',danosArranquio:'Arranquio',
+    danosRachadura:'Rachadura',danosBroca:'Broca',intumescidasTolete:'Entumescidas',
+    totalGemasMetroCalc:'Total de Gemas (m/L)',inviaveisMetro:'Gemas Inviáveis (m/L)',
+    viaveisMetro:'Gemas Viáveis (m/L)',pesoKgMetro:'Cana Plantada (kg/m/L)',tonHaCalc:'Cana (t/há)'};
   function valorDado(v,chave){
     if(v===null||v===undefined||!isFinite(v)) return '';
     if(chave==='tonHaCalc'||chave==='pesoKgMetro') return fmt(v,1);
     if(chave==='paralelismo') return fmt(v,2);
     return Number.isInteger(v)?String(v):fmt(v,2);
   }
-  function linhaBloco(rotulo,valores){
-    return '<tr><td class="rotulo-bloco" colspan="4">'+rotulo+'</td>'+valores+'</tr>';
+  function linhaBloco(rotulo,valores,classe){
+    return '<tr class="'+classe+'"><td class="rotulo-bloco" colspan="3">'+rotulo+'</td>'+valores+'</tr>';
   }
-  var larguras=[4.6,4.6,4.2,3.4].concat(colunas.map(function(){return 4.16;}));
+  var larguras=[5.4,4.4,3.2].concat(colunas.map(function(){return 4.35;}));
   var dados='<div class="folha folha-dados">'+
    '<div class="titulo-dados">DADOS COLETADOS NA INSPEÇÃO DO PLANTIO MECANIZADO</div>'+
    '<table class="dados-coletados"><colgroup>'+
    larguras.map(function(w){return '<col style="width:'+w+'%">';}).join('')+'</colgroup><thead>'+
-   '<tr><th class="grupo" colspan="3">L O C A L</th><th class="grupo" rowspan="2">Amostra</th>'+
-   gruposDados.map(function(g){
-     return '<th class="grupo" colspan="'+(g.fim-g.inicio)+'">'+esc(g.nome)+'</th>';
-   }).join('')+'</tr>'+
-   '<tr><th class="cab-vertical"><span>Código</span></th>'+
-   '<th class="cab-vertical"><span>Nomenclatura</span></th>'+
-   '<th class="cab-vertical"><span>Talhão</span></th>'+
-   colunas.map(function(c){
-     return '<th class="cab-vertical" title="'+esc(c.rotulo)+'"><span>'+
-       esc(rotulosCurtos[c.chave]||c.rotulo)+'</span></th>';
+   '<tr><th class="grupo" colspan="2">L O C A L</th><th class="grupo" rowspan="3">Amostra</th>'+
+   '<th class="grupo" colspan="5">Procedência e Qualidade da Muda (TCPM)</th>'+
+   '<th class="grupo" colspan="3">Qualidade da Sulcação e Cobrição (TCPL)</th>'+
+   '<th class="grupo" colspan="7">Qualidade do Tolete (TCPL)</th>'+
+   '<th class="grupo" colspan="5">Distribuição do Tolete (TCPL)</th></tr>'+
+   '<tr><th rowspan="2">Código</th><th rowspan="2">Nome-<br>nclatura</th>'+
+   '<th colspan="5" style="text-align:left">- &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tal.: '+val(id.talhao)+'</th>'+
+   '<th colspan="3"></th><th colspan="3"></th>'+
+   '<th colspan="4">Danos na Gema por Tolete</th><th colspan="5"></th></tr>'+
+   '<tr>'+colunas.map(function(c){
+     return '<th title="'+esc(c.rotulo)+'">'+esc(rotulosCurtos[c.chave]||c.rotulo)+'</th>';
    }).join('')+'</tr></thead><tbody>'+
    rel.dados.linhas.map(function(linha,idx){
-     return '<tr>'+(idx===0
-       ? '<td class="vertical" rowspan="50">'+esc(i.numero)+'</td>'+
-         '<td class="vertical" rowspan="50">'+val(id.nomenclatura)+'</td>'+
-         '<td class="vertical" rowspan="50">'+val(id.talhao)+'</td>' : '')+
+     return '<tr><td>'+esc(i.numero)+'</td>'+(idx===0
+       ? '<td class="vertical" rowspan="50">'+val(id.nomenclatura)+'</td>' : '')+
       '<td>'+linha.amostra+'</td>'+
       linha.valores.map(function(v,ci){
         return '<td>'+valorDado(v,colunas[ci].chave)+'</td>';
       }).join('')+'</tr>';
    }).join('')+'</tbody><tfoot>'+
-   linhaBloco('QUANTIDADE',colunas.map(function(c){return '<td>'+c.quantidade+'</td>';}).join(''))+
-   linhaBloco('MÉDIA',colunas.map(function(c){return '<td>'+(c.media===null?'—':fmt(c.media,2))+'</td>';}).join(''))+
-   linhaBloco('PARÂMETROS DA QUALIDADE',colunas.map(function(c){return '<td>'+esc(c.padrao)+'</td>';}).join(''))+
-   linhaBloco('DENTRO DO ESPERADO',colunas.map(function(c){return '<td>'+(c.dentroPct===null?'—':fmt(c.dentroPct,0)+'%')+'</td>';}).join(''))+
-   linhaBloco('ABAIXO DO LIMITE INFERIOR',colunas.map(function(c){return '<td>'+(c.abaixoPct===null?'—':fmt(c.abaixoPct,0)+'%')+'</td>';}).join(''))+
-   linhaBloco('ACIMA DO LIMITE SUPERIOR',colunas.map(function(c){return '<td>'+(c.acimaPct===null?'—':fmt(c.acimaPct,0)+'%')+'</td>';}).join(''))+
+   linhaBloco('QUANTIDADE',colunas.map(function(c){return '<td>'+c.quantidade+'</td>';}).join(''),'quantidade')+
+   linhaBloco('MÉDIA',colunas.map(function(c){return '<td>'+(c.media===null?'—':fmt(c.media,2))+'</td>';}).join(''),'media')+
+   linhaBloco('PARÂMETROS DA QUALIDADE',colunas.map(function(c){return '<td>'+esc(c.padrao)+'</td>';}).join(''),'parametros')+
+   linhaBloco('DENTRO DO ESPERADO',colunas.map(function(c){return '<td>'+(c.dentroPct===null?'—':fmt(c.dentroPct,0)+'%')+'</td>';}).join(''),'dentro')+
+   linhaBloco('ABAIXO DO LIMITE INFERIOR',colunas.map(function(c){return '<td>'+(c.abaixoPct===null?'—':fmt(c.abaixoPct,0)+'%')+'</td>';}).join(''),'abaixo')+
+   linhaBloco('ACIMA DO LIMITE SUPERIOR',colunas.map(function(c){return '<td>'+(c.acimaPct===null?'—':fmt(c.acimaPct,0)+'%')+'</td>';}).join(''),'acima')+
    '</tfoot></table>'+rodapeModeloHTML(3)+'</div>';
 
   document.getElementById('relatorio').innerHTML=pagina1+pagina2+dados;
