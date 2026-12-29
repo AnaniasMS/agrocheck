@@ -79,8 +79,8 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
   @page{size:A4 portrait;margin:9mm}
   @page dados{size:A4 portrait;margin:4mm}
   .folha-dados{page:dados}
-  .folha{page-break-after:always}
-  .folha:last-child{page-break-after:auto}
+  .folha{page-break-before:always;break-before:page}
+  .folha:first-child{page-break-before:auto;break-before:auto}
   #relatorio table{width:100%;border-collapse:collapse;font-size:8.5pt}
   #relatorio th,#relatorio td{border:1px solid #333;padding:2.5px 5px;vertical-align:middle}
   #relatorio th{background:#d9d9d9;text-align:center}
@@ -98,7 +98,7 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
     flex:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
   .classificacao-geral .resultado{font-size:11pt;font-weight:800;margin-top:5px}
   .classificacao-geral .grafico-geral{flex:1;position:relative;text-align:right;padding:2px 8px 0 0}
-  .pontos{border:1px solid #333;padding:10px 12px;margin-top:4px;min-height:86px;font-size:9.5pt}
+  .pontos{border:1px solid #333;padding:10px 12px;margin-top:4px;min-height:64px;font-size:9.5pt}
   .pontos p{margin:2px 0}.pontos ul{margin:2px 0 8px;padding-left:18px}
   .local-rotulo{text-align:center;font-weight:700;letter-spacing:5px;width:21%}
   .resultados{font-size:8pt;line-height:1.18}
@@ -124,7 +124,7 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
   .assinaturas-modelo .assinatura{flex:1;border-top:1px solid #000;padding-top:3px;text-align:center;font-size:7.5pt}
   .fotos-modelo{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #333;margin-top:4px}
   .foto-modelo{border:1px solid #333}
-  .foto-modelo .quadro{height:52mm;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+  .foto-modelo .quadro{height:45mm;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
   .foto-modelo img{width:100%;height:100%;object-fit:cover;display:block}
   .foto-modelo .legenda{border-top:1px solid #333;text-align:center;font-size:8pt;font-weight:700;padding:2.5px 6px;min-height:20px}
   .foto-modelo .legenda small{display:block;color:#444;font-weight:400}
@@ -132,8 +132,8 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
   /* Dados coletados: UMA folha vertical com os 4 modulos lado a lado
      (24 colunas), como a folha 2/2 do modelo: cabecalhos horizontais
      quebrados, agrupamentos e bloco de parametros colorido no fim. */
-  table.dados-coletados{font-size:7.2pt;line-height:1.12;table-layout:fixed}
-  table.dados-coletados th,table.dados-coletados td{padding:1.1px .5px;text-align:center;overflow:hidden}
+  table.dados-coletados{font-size:6.9pt;line-height:1.12;table-layout:fixed}
+  table.dados-coletados th,table.dados-coletados td{padding:.9px .5px;text-align:center;overflow:hidden}
   table.dados-coletados thead th{background:#d9d9d9;font-size:5.9pt;line-height:1.15;word-break:break-word}
   table.dados-coletados thead th.grupo{font-size:6.4pt;padding:2px .5px}
   table.dados-coletados td.vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:8pt}

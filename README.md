@@ -165,7 +165,9 @@ raiz do repositório e ativar o Pages na branch principal.
    **MÉDIA** e bloco **PARÂMETROS DA QUALIDADE** (dentro do esperado /
    abaixo do limite inferior / acima do limite superior por coluna) na
    mesma folha. Rodapé com Pag. x/3 e FSG-AUDI-0004 / R-00.
-   Sem dados, traços honestos (nunca 100% inventado). Para PDF: imprimir →
+   Sem folha em branco: a quebra é antes de cada folha (exceto a 1ª),
+   coincidindo com a margem menor da folha de dados. Sem dados, traços
+   honestos (nunca 100% inventado). Para PDF: imprimir →
    “Salvar como PDF”.
 
 Classificação: ÓTIMO 90–100%, BOM 70–<90%, REGULAR 50–<70%, RUIM <50%.
