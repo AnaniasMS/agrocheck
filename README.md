@@ -25,9 +25,13 @@ raiz do repositório e ativar o Pages na branch principal.
 2. **Muda (TCPM)** — até **50 amostras de muda por inspeção** (lista própria:
    adicionar, editar, duplicar, excluir, com aviso ao atingir o limite).
    Código, altura (cm), diâmetro 16–32 mm, total de gemas,
-   brocadas ≤10%, intumescidas ≤10% e observações (sem campo de gemas
-   viáveis na muda — removido a pedido; valores antigos já guardados não
-   são apagados, mas não são exibidos nem usados); percentuais automáticos
+   brocadas ≤10%, intumescidas ≤10% e observações. **Gemas viáveis não é
+   campo editável** (removido a pedido e não voltou): como o formulário
+   oficial FSG-AUDI-0004 traz o item (≥80%), ele é **calculado
+   automaticamente** = total de gemas − brocadas − intumescidas (nunca
+   abaixo de zero; sem total, em branco) e entra na conformidade, na
+   tabela e no relatório; valores antigos já guardados não são apagados,
+   mas o exibido/usado é o calculado. Percentuais automáticos
    por amostra e médias/conformidade do módulo sobre todas as amostras.
    Botão **“💾 Salvar amostra”** após os campos: salva na hora (o salvamento
    automático ao digitar continua), mostra “Amostra salva às HH:MM:SS”,
@@ -133,9 +137,29 @@ raiz do repositório e ativar o Pages na branch principal.
    Entram no relatório.
 8. **Dashboard e Relatórios** — totais, talhões, área, conformidade média,
    não conformidades, gráficos por módulo/talhão/setor, evolução, filtros por
-   data/setor/lote/talhão/variedade e relatório imprimível (página 1 resumo e
-   pontos positivos/de atenção, fotos, tabela de amostras de cada módulo (X de 50), assinaturas).
-   Para PDF: imprimir → “Salvar como PDF”.
+   data/setor/lote/talhão/variedade e **relatório imprimível no modelo
+   oficial FSG-AUDI-0004 / R-00** (Usina Alto Alegre S/A-Açúcar e Álcool,
+   Unidade Floresta, Auditoria Operacional-AUDI): página 1 (A4 retrato) com
+   cabeçalho, **CLASSIFICAÇÃO GERAL** com legenda (Ótimo 90–100 / Bom 70–90 /
+   Regular 50–70 / Ruim 0–50) e gráfico velocímetro, Pontos Positivos e
+   Pontos de atenção, quadro do **LOCAL** (nomenclatura, dist. (km), área
+   plantada (ha), % área carreador, área útil (ha), talhões avaliados,
+   representa %, local, cana soca, variedade, idade (m), colheita no talhão,
+   distância (km), porte da cana (m), observação — campo sem correspondente
+   no app fica com traço, sem inventar), **RESULTADOS** por módulo (itens de
+   inspeção, parâmetros da qualidade/padrão, % dentro, % fora padrão, status
+   e gráfico velocímetro com legenda ao lado de cada módulo), legenda e
+   assinaturas **RESPONSÁVEL TÉCNICO / RESPONSÁVEL PELA UF**; página 2 (A4
+   retrato) com **Foto 01 a Foto 08** em grade de 2 colunas com legenda;
+   página 3 (A4 paisagem) **DADOS COLETADOS NA INSPEÇÃO DO PLANTIO
+   MECANIZADO**: tabela única com as 50 amostras em linhas e todas as
+   colunas lado a lado agrupadas por módulo (código, nomenclatura, talhão,
+   amostra; muda, sulcação/cobrição, tolete e distribuição, com os campos
+   calculados), linhas **QUANTIDADE** e **MÉDIA** e bloco **PARÂMETROS DA
+   QUALIDADE** (dentro do esperado / abaixo do limite inferior / acima do
+   limite superior por coluna). Rodapé com Pag. x/3 e FSG-AUDI-0004 / R-00.
+   Sem dados, traços honestos (nunca 100% inventado). Para PDF: imprimir →
+   “Salvar como PDF”.
 
 Classificação: ÓTIMO 90–100%, BOM 70–<90%, REGULAR 50–<70%, RUIM <50%.
 Conformidade geral = média dos indicadores com dados, pesos iguais.

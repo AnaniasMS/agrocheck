@@ -62,10 +62,26 @@
     var lista = (inspecao && inspecao.mudaAmostras) || [];
     return lista.length < MAX_AMOSTRAS_MUDA;
   }
+  // Gemas viaveis da muda: NAO e campo editavel (removido a pedido e nao
+  // volta). No modelo oficial FSG-AUDI-0004 ele e item de inspecao
+  // (>= 80%), entao e calculado automaticamente = Total de gemas -
+  // Gemas brocadas - Gemas intumescidas, nunca abaixo de zero. Sem o
+  // total de gemas (base), retorna null (sem inventar); brocada/
+  // intumescida vazia conta como 0 no calculo quando a base existe.
+  // Valor antigo ja salvo em 'viaveis' nao e apagado do armazenamento,
+  // mas o exibido/usado e este calculado quando ha base.
+  function gemasViaveisMuda(amostra) {
+    var a = amostra || {};
+    var base = num(a.totalGemas);
+    if (base === null) return null;
+    return Math.max(0, base - (num(a.brocadas) || 0) - (num(a.intumescidas) || 0));
+  }
   // Percentuais automaticos de uma amostra de muda (null = sem dado, nao classificar).
   function percentuaisMuda(amostra) {
     var a = amostra || {};
     return {
+      viaveis: gemasViaveisMuda(a),
+      viaveisPct: pct(gemasViaveisMuda(a), a.totalGemas),
       brocadasPct: pct(a.brocadas, a.totalGemas),
       intumescidasPct: pct(a.intumescidas, a.totalGemas)
     };
@@ -475,6 +491,8 @@
   var INDICADORES = [
     { id: 'muda.diametro', modulo: 'muda', nome: 'Diâmetro dos colmos', unidade: 'mm', min: 16, max: 32,
       valor: function (a) { return num(a.muda && a.muda.diametro); } },
+    { id: 'muda.viaveisPct', modulo: 'muda', nome: 'Gemas viáveis (calculado automaticamente)', unidade: '%', min: 80, max: null,
+      valor: function (a) { return pct(gemasViaveisMuda(a.muda), a.muda && a.muda.totalGemas); } },
     { id: 'muda.brocadasPct', modulo: 'muda', nome: 'Gemas brocadas', unidade: '%', min: null, max: 10,
       valor: function (a) { return pct(a.muda && a.muda.brocadas, a.muda && a.muda.totalGemas); } },
     { id: 'muda.intumescidasPct', modulo: 'muda', nome: 'Gemas intumescidas', unidade: '%', min: null, max: 10,
@@ -586,6 +604,161 @@
     };
   }
 
+  // ---- Relatorio no modelo oficial FSG-AUDI-0004 / R-00 ----
+  // Itens de inspecao e padroes exatamente como no formulario da Usina
+  // Alto Alegre S/A - Unidade Floresta (Auditoria Operacional-AUDI).
+  // Sem "projeto de sulcacao" (excluido a pedido do usuario).
+  var ITENS_MODELO = {
+    muda: [
+      { id: 'muda.diametro', nome: 'Diâmetro de Colmos', unidade: 'mm' },
+      { id: 'muda.viaveisPct', nome: 'Gemas Viáveis', unidade: '%' },
+      { id: 'muda.brocadasPct', nome: 'Gemas Brocadas', unidade: '%' },
+      { id: 'muda.intumescidasPct', nome: 'Gemas Intumescidas', unidade: '%' }
+    ],
+    sulcacao: [
+      { id: 'sulcacao.profundidade', nome: 'Profundidade da Sulcação', unidade: 'cm' },
+      { id: 'sulcacao.cobricao', nome: 'Camada de Solo sobre a Cana após Cobrição', unidade: 'cm' },
+      { id: 'sulcacao.paralelismo', nome: 'Paralelismo entre passadas', unidade: 'm' }
+    ],
+    tolete: [
+      { id: 'tolete.comprimento', nome: 'Comprimento dos Toletes', unidade: 'cm' },
+      { id: 'tolete.numGemas', nome: 'Nº de Gemas por tolete', unidade: 'un.' },
+      { id: 'tolete.viaveisPct', nome: 'Gemas Viáveis por Tolete', unidade: '%' },
+      { id: 'tolete.arranquioPct', nome: 'Danos na Gema por Arranquio', unidade: '%' },
+      { id: 'tolete.rachaduraPct', nome: 'Danos na Gema por Rachadura', unidade: '%' },
+      { id: 'tolete.brocaPct', nome: 'Danos na Gema por Broca', unidade: '%' },
+      { id: 'tolete.intumescidasPct', nome: 'Gemas Intumescidas', unidade: '%' }
+    ],
+    distribuicao: [
+      { id: 'distribuicao.viaveisMetro', nome: 'Gemas Viáveis por Metro linear', unidade: 'un.' },
+      { id: 'distribuicao.pesoKgMetro', nome: 'Cana Plantada por metro linear', unidade: 'kg/m/L' },
+      { id: 'distribuicao.tonHa', nome: 'Cana Plantada', unidade: 't/ha' }
+    ]
+  };
+  var NOMES_MODULO_MODELO = {
+    muda: 'PROCEDÊNCIA E QUALIDADE DA MUDA (TCPM)',
+    sulcacao: 'QUALIDADE DA SULCAÇÃO E COBRIÇÃO (TCPL)',
+    tolete: 'QUALIDADE DO TOLETE (TCPL)',
+    distribuicao: 'DISTRIBUIÇÃO DO TOLETE (TCPL)'
+  };
+  // Padrao como escrito no modelo: "16 a 32", ">= 80", "<= 10", "1,50 a 1,70".
+  function padraoModeloTexto(ind) {
+    if (!ind) return '—';
+    // Casas decimais como impressas no modelo.
+    if (ind.id === 'sulcacao.paralelismo') return '1,50 a 1,70';
+    if (ind.id === 'distribuicao.pesoKgMetro') return '1,2 a 3,0';
+    var f = function (v) {
+      var t = (Math.round(v * 100) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+      return t.replace('.', ',');
+    };
+    if (ind.min !== null && ind.max !== null) return f(ind.min) + ' a ' + f(ind.max);
+    if (ind.min !== null) return '>= ' + f(ind.min);
+    if (ind.max !== null) return '<= ' + f(ind.max);
+    return '—';
+  }
+  // Colunas da tabela unica "DADOS COLETADOS NA INSPECAO DO PLANTIO
+  // MECANIZADO" (50 amostras em linhas, modulos lado a lado). 'indicador'
+  // liga a coluna ao bloco PARAMETROS DA QUALIDADE (dentro/abaixo/acima);
+  // null = sem padrao no modelo (traco honesto, sem inventar).
+  var COLUNAS_DADOS_MODELO = [
+    { modulo: 'muda', chave: 'altura', rotulo: 'Altura (cm)', indicador: null,
+      valor: function (a) { return num(a.altura); } },
+    { modulo: 'muda', chave: 'diametro', rotulo: 'Diâmetro (mm)', indicador: 'muda.diametro',
+      valor: function (a) { return num(a.diametro); } },
+    { modulo: 'muda', chave: 'totalGemas', rotulo: 'Total Gemas', indicador: 'muda.viaveisPct',
+      valor: function (a) { return num(a.totalGemas); } },
+    { modulo: 'muda', chave: 'brocadas', rotulo: 'Broca', indicador: 'muda.brocadasPct',
+      valor: function (a) { return num(a.brocadas); } },
+    { modulo: 'muda', chave: 'intumescidas', rotulo: 'Entumescidas', indicador: 'muda.intumescidasPct',
+      valor: function (a) { return num(a.intumescidas); } },
+    { modulo: 'sulcacao', chave: 'profundidade', rotulo: 'Sulcação (cm)', indicador: 'sulcacao.profundidade',
+      valor: function (a) { return num(a.profundidade); } },
+    { modulo: 'sulcacao', chave: 'cobricao', rotulo: 'Cobrição (cm)', indicador: 'sulcacao.cobricao',
+      valor: function (a) { return num(a.cobricao); } },
+    { modulo: 'sulcacao', chave: 'paralelismo', rotulo: 'Paralelismo (m)', indicador: 'sulcacao.paralelismo',
+      valor: function (a) { return num(a.paralelismo); } },
+    { modulo: 'tolete', chave: 'comprimento', rotulo: 'Comprimento (cm)', indicador: 'tolete.comprimento',
+      valor: function (a) { return num(a.comprimento); } },
+    { modulo: 'tolete', chave: 'numGemas', rotulo: 'Total Gemas por tolete', indicador: 'tolete.numGemas',
+      valor: function (a) { return num(a.numGemas); } },
+    { modulo: 'tolete', chave: 'viaveisCalc', rotulo: 'Total Gemas Viáveis', indicador: 'tolete.viaveisPct',
+      valor: function (a) { return gemasViaveisTolete(a); } },
+    { modulo: 'tolete', chave: 'danosArranquio', rotulo: 'Arranquio', indicador: 'tolete.arranquioPct',
+      valor: function (a) { return num(a.danosArranquio); } },
+    { modulo: 'tolete', chave: 'danosRachadura', rotulo: 'Rachadura', indicador: 'tolete.rachaduraPct',
+      valor: function (a) { return num(a.danosRachadura); } },
+    { modulo: 'tolete', chave: 'danosBroca', rotulo: 'Broca', indicador: 'tolete.brocaPct',
+      valor: function (a) { return num(a.danosBroca); } },
+    { modulo: 'tolete', chave: 'intumescidas', rotulo: 'Entumescidas', indicador: 'tolete.intumescidasPct',
+      valor: function (a) { return num(a.intumescidas); } },
+    { modulo: 'distribuicao', chave: 'totalGemasMetroCalc', rotulo: 'Total de Gemas (m/L)', indicador: null,
+      valor: function (a) { return totalGemasDistribuicao(a); } },
+    { modulo: 'distribuicao', chave: 'inviaveisMetro', rotulo: 'Gemas Inviáveis (m/L)', indicador: null,
+      valor: function (a) { return num(a.inviaveisMetro); } },
+    { modulo: 'distribuicao', chave: 'viaveisMetro', rotulo: 'Gemas Viáveis (m/L)', indicador: 'distribuicao.viaveisMetro',
+      valor: function (a) { return num(a.viaveisMetro); } },
+    { modulo: 'distribuicao', chave: 'pesoKgMetro', rotulo: 'Cana Plantada (kg/m/L)', indicador: 'distribuicao.pesoKgMetro',
+      valor: function (a) { return num(a.pesoKgMetro); } },
+    { modulo: 'distribuicao', chave: 'tonHaCalc', rotulo: 'Cana (t/ha)', indicador: 'distribuicao.tonHa',
+      valor: function (a) { return canaTonHaDistribuicao(a); } }
+  ];
+  // Dados estruturados do relatorio modelo: classificacao geral, itens
+  // por modulo (% dentro / % fora padrao / status), linhas 1..50 dos
+  // dados coletados (valor da posicao N de cada modulo, calculados
+  // inclusos), quantidade/media por coluna e parametros da qualidade
+  // (dentro/abaixo/acima em % dos avaliados). Sem dado = null (traco
+  // honesto na tela, nunca 100% inventado).
+  function dadosRelatorioModelo(inspecao, config) {
+    var r = resumoInspecao(inspecao, config);
+    var stats = {};
+    r.porIndicador.forEach(function (s) { stats[s.id] = s; });
+    var modulos = Object.keys(ITENS_MODELO).map(function (modulo) {
+      var itens = ITENS_MODELO[modulo].map(function (item) {
+        var ind = INDICADORES.find(function (x) { return x.id === item.id; });
+        var s = stats[item.id];
+        var pctDentro = s ? s.conformidade : null;
+        return { id: item.id, nome: item.nome, unidade: item.unidade,
+          padrao: padraoModeloTexto(ind), n: s ? s.n : 0,
+          pctDentro: pctDentro,
+          pctFora: pctDentro === null ? null : 100 - pctDentro,
+          status: classificar(pctDentro) };
+      });
+      return { modulo: modulo, nome: NOMES_MODULO_MODELO[modulo], itens: itens,
+        conformidade: r.porModulo[modulo].conformidade,
+        classificacao: r.porModulo[modulo].classificacao };
+    });
+    var listas = {};
+    Object.keys(ITENS_MODELO).forEach(function (modulo) {
+      listas[modulo] = amostrasDoModulo(inspecao, modulo)
+        .map(function (a) { return (a && a[modulo]) || {}; });
+    });
+    var linhas = [];
+    for (var n = 0; n < MAX_AMOSTRAS_POR_MODULO; n++) {
+      linhas.push({ amostra: n + 1, valores: COLUNAS_DADOS_MODELO.map(function (col) {
+        var amostra = listas[col.modulo][n];
+        return amostra ? col.valor(amostra) : null;
+      }) });
+    }
+    var colunas = COLUNAS_DADOS_MODELO.map(function (col, idx) {
+      var valores = linhas.map(function (l) { return l.valores[idx]; })
+        .filter(function (v) { return v !== null && v !== undefined && isFinite(v); });
+      var s = col.indicador ? stats[col.indicador] : null;
+      var ind = col.indicador
+        ? INDICADORES.find(function (x) { return x.id === col.indicador; }) : null;
+      return { modulo: col.modulo, chave: col.chave, rotulo: col.rotulo,
+        indicador: col.indicador, quantidade: valores.length,
+        media: valores.length
+          ? valores.reduce(function (soma, v) { return soma + v; }, 0) / valores.length : null,
+        padrao: ind ? padraoModeloTexto(ind) + (ind.unidade === '%' ? '%' : ' ' + ind.unidade) : '—',
+        dentroPct: s && s.n ? (s.dentro / s.n) * 100 : null,
+        abaixoPct: s && s.n ? (s.abaixo / s.n) * 100 : null,
+        acimaPct: s && s.n ? (s.acima / s.n) * 100 : null };
+    });
+    return { resumo: r, conformidadeGeral: r.conformidadeGeral,
+      classificacaoGeral: r.classificacaoGeral, modulos: modulos,
+      dados: { colunas: colunas, linhas: linhas } };
+  }
+
   function padraoTexto(ind) {
     var f = function (v) { return String(v).replace('.', ','); };
     if (ind.min !== null && ind.max !== null) return f(ind.min) + ' a ' + f(ind.max) + ' ' + ind.unidade;
@@ -598,7 +771,8 @@
     denominadorTolete: denominadorTolete, MODULOS: MODULOS, INDICADORES: INDICADORES,
     MAX_AMOSTRAS_MUDA: MAX_AMOSTRAS_MUDA, CAMPOS_MUDA: CAMPOS_MUDA,
     amostraMudaVazia: amostraMudaVazia, temDadosMuda: temDadosMuda,
-    podeAdicionarMuda: podeAdicionarMuda, percentuaisMuda: percentuaisMuda,
+    podeAdicionarMuda: podeAdicionarMuda, gemasViaveisMuda: gemasViaveisMuda,
+    percentuaisMuda: percentuaisMuda,
     migrarMuda: migrarMuda, resumoMuda: resumoMuda,
     MAX_AMOSTRAS_POR_MODULO: MAX_AMOSTRAS_POR_MODULO, MODULOS_AMOSTRAS: MODULOS_AMOSTRAS,
     amostraModuloVazia: amostraModuloVazia, temDadosModulo: temDadosModulo,
@@ -622,5 +796,8 @@
     registrarValorSequencialSulcacao: registrarValorSequencialSulcacao,
     pularSequencialSulcacao: pularSequencialSulcacao,
     voltarSequencialSulcacao: voltarSequencialSulcacao,
-    estatisticasIndicador: estatisticasIndicador, resumoInspecao: resumoInspecao, padraoTexto: padraoTexto };
+    estatisticasIndicador: estatisticasIndicador, resumoInspecao: resumoInspecao, padraoTexto: padraoTexto,
+    ITENS_MODELO: ITENS_MODELO, NOMES_MODULO_MODELO: NOMES_MODULO_MODELO,
+    COLUNAS_DADOS_MODELO: COLUNAS_DADOS_MODELO, padraoModeloTexto: padraoModeloTexto,
+    dadosRelatorioModelo: dadosRelatorioModelo };
 });

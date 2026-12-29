@@ -74,14 +74,54 @@ fieldset{border:0;padding:0;margin:0}
 footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
 @media print{
   body{background:#fff}header,.barra,nav,main,footer{display:none!important}
-  #relatorio{display:block;color:#000;font-size:12pt}
-  #relatorio h1{font-size:18pt;color:#14532d;margin:0}
-  #relatorio h2{font-size:14pt;color:#14532d;border-bottom:2px solid #14532d;padding-bottom:4px}
-  #relatorio table{font-size:10pt}
-  .quebra{page-break-before:always}
-  .assinaturas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:60px}
-  .assinatura{border-top:1px solid #000;padding-top:6px;text-align:center}
-  #relatorio .fotos img{height:auto;max-height:260px}
+  #relatorio{display:block;color:#000;font-size:9.5pt;font-family:Arial,Helvetica,sans-serif;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A4 portrait;margin:9mm}
+  @page paisagem{size:A4 landscape;margin:7mm}
+  .folha{page-break-after:always}
+  .folha:last-child{page-break-after:auto}
+  .folha.paisagem{page:paisagem}
+  #relatorio table{width:100%;border-collapse:collapse;font-size:8.5pt}
+  #relatorio th,#relatorio td{border:1px solid #333;padding:2.5px 5px;vertical-align:middle}
+  #relatorio th{background:#d9d9d9;text-align:center}
+  .cab-modelo td{padding:3px 6px}
+  .cab-logo{width:15%;text-align:center;font-weight:800;color:#1d4ed8;font-size:13pt;line-height:1.05}
+  .cab-logo small{display:block;color:#15803d;font-size:7.5pt;letter-spacing:1px}
+  .cab-empresa{text-align:center;font-weight:700;font-size:9.5pt;line-height:1.5}
+  .cab-unidade{width:24%;text-align:center;font-weight:800;background:#d9d9d9;font-size:10pt}
+  .cab-titulo{background:#bfbfbf;font-weight:800;text-align:center;font-size:10.5pt}
+  .cab-data{width:24%;font-size:8.5pt}
+  .classificacao-geral{display:flex;align-items:center;gap:14px;border:1px solid #333;background:#e7e6e6;padding:8px 14px;margin-top:6px}
+  .classificacao-geral .titulo{font-size:19pt;font-weight:800;letter-spacing:.5px;flex:1}
+  .classificacao-geral .resultado{font-size:13pt;font-weight:800;margin-top:4px}
+  .pontos{border:1px solid #333;padding:8px 12px;margin-top:6px;min-height:74px}
+  .pontos p{margin:2px 0}.pontos ul{margin:2px 0 8px;padding-left:18px}
+  .local-rotulo{text-align:center;font-weight:700;letter-spacing:4px;width:22%}
+  .detalhe-local td{width:50%}
+  .resultados td.modulo{font-weight:800;text-align:center;width:15%}
+  .resultados td.num{text-align:center;white-space:nowrap}
+  .resultados td.grafico{width:27%;text-align:center}
+  .legenda-modelo{font-size:7.5pt;text-align:left;line-height:1.45}
+  .legenda-modelo .quad{display:inline-block;width:9px;height:9px;border:1px solid #333;margin-right:4px;vertical-align:-1px}
+  .status-check{display:inline-block;width:17px;height:17px;line-height:17px;border-radius:50%;color:#fff;font-weight:800;text-align:center}
+  .status-check.otimo{background:#16a34a}.status-check.bom{background:#84cc16}
+  .status-check.regular{background:#f59e0b}.status-check.ruim{background:#dc2626}
+  .rodape-modelo{display:flex;justify-content:space-between;font-size:8pt;margin-top:8px}
+  .assinaturas-modelo{display:flex;gap:18px;align-items:flex-end;margin-top:6px}
+  .assinaturas-modelo .legenda-caixa{border:1px solid #333;padding:4px 8px}
+  .assinaturas-modelo .assinatura{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center;font-size:8pt}
+  .fotos-modelo{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #333;margin-top:6px}
+  .foto-modelo{border:1px solid #333}
+  .foto-modelo .quadro{height:158px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+  .foto-modelo img{width:100%;height:100%;object-fit:cover;display:block}
+  .foto-modelo .legenda{border-top:1px solid #333;text-align:center;font-size:8pt;padding:3px 6px;min-height:22px}
+  .foto-modelo .legenda small{display:block;color:#444}
+  .titulo-dados{background:#d9d9d9;border:1px solid #333;text-align:center;font-weight:800;font-size:11pt;padding:5px}
+  table.dados-coletados{font-size:6.8pt;table-layout:fixed}
+  table.dados-coletados th,table.dados-coletados td{padding:1.6px 2px;text-align:center;word-wrap:break-word}
+  table.dados-coletados td.vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700}
+  table.dados-coletados tfoot td,table.dados-coletados tfoot th{background:#e2efda;font-weight:700}
+  table.dados-coletados tfoot .rotulo-bloco{text-align:left}
 }
 </style>
 </head>
@@ -385,7 +425,7 @@ function linhaCalculadaSequencialHTML(modulo,idLinha,rotulo,valor,amostra,estado
     ': <strong>'+(valor===null?'—':esc(valor))+'</strong></p>';
 }
 var MODULOS_UI={
- muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',focoRotulo:'a Altura',focoPreencha:'a altura',
+ muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',focoRotulo:'a Altura',focoPreencha:'a altura',nota:'<strong>Gemas viáveis não é editável: é calculado automaticamente</strong> (total de gemas − gemas brocadas − gemas intumescidas, nunca abaixo de zero; padrão do formulário oficial: mín. 80%) e atualiza na hora conforme você edita total, brocadas e intumescidas.',
   campos:[
    {chave:'altura',rotulo:'Altura',unidade:'cm',tipo:'number'},
    {chave:'diametro',rotulo:'Diâmetro dos colmos',unidade:'mm',tipo:'number',padrao:'16 a 32 mm'},
@@ -397,6 +437,9 @@ var MODULOS_UI={
    {rotulo:'Altura (cm)',valor:function(a){return celulaValor(a.altura);}},
    {rotulo:'Diâmetro (mm)',valor:function(a){return celulaValor(a.diametro);}},
    {rotulo:'Total gemas',valor:function(a){return celulaValor(a.totalGemas);}},
+   {rotulo:'Viáveis (calc.)',valor:function(a){var pm=C.percentuaisMuda(a);
+     if(pm.viaveis===null) return '—';
+     return pm.viaveis+' ('+celulaPct(pm.viaveisPct,80,null)+')';}},
    {rotulo:'Brocadas',valor:function(a){return celulaPct(C.percentuaisMuda(a).brocadasPct,null,10);}},
    {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisMuda(a).intumescidasPct,null,10);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
@@ -1093,57 +1136,155 @@ function compartilharResumo(i,r){
   else alert(texto);
 }
 
-/* ---------- Relatório imprimível / PDF ---------- */
+/* ---------- Relatório imprimível / PDF (modelo oficial FSG-AUDI-0004 / R-00) ---------- */
+function legendaModeloHTML(){
+  return '<div class="legenda-modelo"><strong>LEGENDA</strong><br>'+
+   '<span class="quad" style="background:#16a34a"></span>- Ótimo&nbsp;&nbsp;%&nbsp;&nbsp;90&nbsp;&nbsp;e&nbsp;&nbsp;100<br>'+
+   '<span class="quad" style="background:#84cc16"></span>- Bom&nbsp;&nbsp;%&nbsp;&nbsp;70&nbsp;&nbsp;e&nbsp;&nbsp;90<br>'+
+   '<span class="quad" style="background:#f59e0b"></span>- Regular&nbsp;&nbsp;%&nbsp;&nbsp;50&nbsp;&nbsp;e&nbsp;&nbsp;70<br>'+
+   '<span class="quad" style="background:#dc2626"></span>- Ruim&nbsp;&nbsp;%&nbsp;&nbsp;0&nbsp;&nbsp;e&nbsp;&nbsp;50</div>';
+}
+// Velocímetro como o do modelo: Ótimo à esquerda (100), Ruim à direita (0).
+function velocimetroHTML(conf,largura){
+  var cx=100,cy=96,rO=90,rI=58;
+  function ponto(r,valor){ var a=valor/100*Math.PI; return (cx+r*Math.cos(a)).toFixed(1)+','+(cy-r*Math.sin(a)).toFixed(1); }
+  var faixas=[[0,50,'#dc2626','Ruim'],[50,70,'#f59e0b','Regular'],[70,90,'#84cc16','Bom'],[90,100,'#16a34a','Ótimo']];
+  var partes=faixas.map(function(f){
+    var meio=(f[0]+f[1])/2, a=meio/100*Math.PI;
+    var lx=(cx+74*Math.cos(a)).toFixed(1), ly=(cy-74*Math.sin(a)+3).toFixed(1);
+    return '<path d="M '+ponto(rO,f[0])+' A '+rO+' '+rO+' 0 0 0 '+ponto(rO,f[1])+
+     ' L '+ponto(rI,f[1])+' A '+rI+' '+rI+' 0 0 1 '+ponto(rI,f[0])+' Z" fill="'+f[2]+'" stroke="#333" stroke-width="1"/>'+
+     '<text x="'+lx+'" y="'+ly+'" font-size="9.5" font-weight="700" text-anchor="middle" fill="#111">'+f[3]+'</text>';
+  }).join('');
+  var ponteiro='';
+  if(conf!==null&&conf!==undefined&&isFinite(conf)){
+    var v=Math.max(0,Math.min(100,conf)), a=v/100*Math.PI;
+    ponteiro='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+82*Math.cos(a)).toFixed(1)+'" y2="'+(cy-82*Math.sin(a)).toFixed(1)+
+     '" stroke="#111" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#111"/>';
+  } else {
+    ponteiro='<text x="'+cx+'" y="'+(cy-6)+'" font-size="11" text-anchor="middle" fill="#555">sem dados</text>';
+  }
+  return '<svg class="velocimetro" width="'+(largura||170)+'" viewBox="0 0 200 104" role="img" aria-label="Gráfico de classificação">'+partes+ponteiro+'</svg>';
+}
+function cabecalhoModeloHTML(i,id){
+  return '<table class="cab-modelo"><tr>'+
+   '<td class="cab-logo" rowspan="2">A<small>ALTO ALEGRE</small></td>'+
+   '<td class="cab-empresa">USINA ALTO ALEGRE S/A-AÇÚCAR E ÁLCOOL<br>AUDITORIA OPERACIONAL-AUDI</td>'+
+   '<td class="cab-unidade">UNIDADE FLORESTA</td></tr>'+
+   '<tr><td class="cab-titulo">AVALIAÇÃO DOS PARÂMETROS DA QUALIDADE DO PLANTIO MECANIZADO</td>'+
+   '<td class="cab-data"><strong>DATA:</strong> '+dataBR(id.data)+'<br><strong>Dia da Semana:</strong> '+esc(diaSemana(id.data)||'—')+'</td></tr></table>';
+}
+function rodapeModeloHTML(pagina){
+  return '<div class="rodape-modelo"><span>AGROCHECK</span><span>Pag. '+pagina+'/3</span><span>FSG-AUDI-0004 / R-00</span></div>';
+}
 function montarRelatorio(i){
   C.migrarModulos(i);
-  var id=i.identificacao||{}, r=C.resumoInspecao(i,estado.config);
+  var id=i.identificacao||{}, rel=C.dadosRelatorioModelo(i,estado.config), r=rel.resumo;
   var positivos=r.porIndicador.filter(function(s){return s.conformidade!==null&&s.conformidade>=90;});
   var atencao=r.porIndicador.filter(function(s){return s.conformidade!==null&&s.conformidade<70;});
-  function linhaId(rotulo,valor){ return '<tr><th style="width:34%">'+rotulo+'</th><td>'+esc(valor==null||valor===''?'—':valor)+'</td></tr>'; }
-  document.getElementById('relatorio').innerHTML=
-   '<h1>🌱 AGROCHECK</h1><p><strong>Avaliação da Qualidade do Plantio Mecanizado</strong><br>'+
-   'USINA ALTO ALEGRE S/A — UNIDADE FLORESTA<br>AUDITORIA OPERACIONAL – AUDI</p>'+
-   '<h2>Inspeção '+esc(i.numero)+' — '+(r.classificacaoGeral?r.classificacaoGeral.rotulo:'SEM DADOS')+
-   (r.conformidadeGeral===null?'':' ('+fmt(r.conformidadeGeral,1)+'% de conformidade)')+'</h2>'+
-   '<table>'+linhaId('Data',dataBR(id.data)+' ('+diaSemana(id.data)+')')+linhaId('Unidade',id.unidade)+
-   linhaId('Setor / Lote / Talhão',[id.setor,id.lote,id.talhao].filter(Boolean).join(' / '))+
-   linhaId('Nomenclatura',id.nomenclatura)+linhaId('Distância',id.distanciaKm?id.distanciaKm+' km':'')+
-   linhaId('Área plantada / útil',(id.areaPlantada?id.areaPlantada+' ha':'')+(id.areaUtil?' / '+id.areaUtil+' ha':''))+
-   linhaId('Variedade',id.variedade)+linhaId('Cana-soca',id.canaSoca)+linhaId('Tipo de plantio',id.tipoPlantio)+
-   linhaId('Idade da cana',id.idadeMeses?id.idadeMeses+' meses':'')+linhaId('Colheita no talhão',id.colheitaTalhao)+
-   linhaId('Porte da cana',id.porteM?id.porteM+' m':'')+linhaId('GPS',id.gps)+
-   linhaId('Situação',i.status==='finalizada'?'Finalizada':'Rascunho (não finalizada)')+
-   linhaId('Observações gerais',id.observacoes)+'</table>'+
-   '<h2>Resultados por módulo</h2><table><tr><th>Módulo</th><th>Conformidade</th><th>Classificação</th><th>Não conformidades</th></tr>'+
-   Object.keys(C.MODULOS).map(function(m){ var mm=r.porModulo[m];
-     return '<tr><td>'+esc(mm.nome)+'</td><td>'+(mm.conformidade===null?'sem dados':fmt(mm.conformidade,1)+'%')+'</td><td>'+
-      (mm.classificacao?mm.classificacao.rotulo:'—')+'</td><td>'+mm.naoConformidades+'</td></tr>'; }).join('')+'</table>'+
-   '<h2>Pontos positivos</h2>'+(positivos.length?'<ul>'+positivos.map(function(s){
-      return '<li>'+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
-      :'<p>Nenhum indicador com 90% ou mais de conformidade (ou ainda sem dados).</p>')+
-   '<h2>Pontos de atenção</h2>'+(atencao.length?'<ul>'+atencao.map(function(s){
-      return '<li>'+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão — '+s.abaixo+' abaixo, '+s.acima+' acima (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
-      :'<p>Nenhum indicador abaixo de 70% de conformidade (ou ainda sem dados).</p>')+
-   '<div class="quebra"></div><h2>Registro fotográfico</h2>'+
-   (i.fotos.length?'<div class="fotos">'+i.fotos.map(function(f,idx){
-      return '<div class="foto"><img src="'+f.dados+'"><div class="corpo"><strong>Foto '+(idx+1)+'</strong> '+esc(f.legenda||'')+
-       '<div>Talhão '+esc(f.talhao||id.talhao||'—')+(f.modulo?' • '+esc(f.modulo):'')+(f.amostra?' • Amostra '+esc(f.amostra):'')+
-       ' • '+dataBR(f.data)+(f.gps?' • GPS '+esc(f.gps):'')+'</div></div></div>';}).join('')+'</div>'
-      :'<p>Sem fotografias nesta inspeção.</p>')+
-   (id.observacoes?'<p><strong>Observações:</strong> '+esc(id.observacoes)+'</p>':'')+
-   '<div class="quebra"></div><h2>Amostras e indicadores</h2>'+tabelaEstatisticas(i)+
-   Object.keys(MODULOS_UI).map(function(m){
-     var ui=MODULOS_UI[m], lista=listaDoModulo(i,m)||[];
-     return '<h2>Amostras de '+ui.nomeCurto+' — '+ui.titulo+' ('+lista.length+' de '+MAX_AMOSTRAS+')</h2>'+
-      '<table><tr><th>Código</th>'+ui.colunas.map(function(c){return '<th>'+esc(c.rotulo)+'</th>';}).join('')+'</tr>'+
-      (lista.length?lista.map(function(a){
-        return '<tr><td>'+esc(a.codigo||'—')+'</td>'+ui.colunas.map(function(c){return '<td>'+c.valor(a)+'</td>';}).join('')+'</tr>';
-      }).join(''):'<tr><td colspan="'+(ui.colunas.length+1)+'">Sem amostras registradas.</td></tr>')+'</table>';
-   }).join('')+
-   '<p>Classificação: ÓTIMO 90–100% • BOM 70–&lt;90% • REGULAR 50–&lt;70% • RUIM abaixo de 50%. Conformidade geral = média dos indicadores com dados, pesos iguais.</p>'+
-   '<div class="assinaturas"><div class="assinatura">'+esc(i.responsavelInspecao||'Responsável pela inspeção')+'<br>Responsável pela inspeção</div>'+
-   '<div class="assinatura">'+esc(i.responsavelUnidade||'Responsável pela unidade')+'<br>Responsável pela unidade</div></div>'+
-   '<p style="margin-top:30px">Data: '+dataBR(hojeISO())+' — Relatório gerado pelo AGROCHECK (dados registrados neste aparelho).</p>';
+  function val(v){ return esc(v===null||v===undefined||v===''?'—':v); }
+  function pctModelo(v){ return v===null||v===undefined?'—':fmt(v,0)+' %'; }
+
+  /* Página 1: classificação geral, pontos, local, resultados e gráficos */
+  var resultados=rel.modulos.map(function(m){
+    return m.itens.map(function(item,idx){
+      return '<tr>'+(idx===0?'<td class="modulo" rowspan="'+m.itens.length+'">'+esc(m.nome)+'</td>':'')+
+       '<td>'+esc(item.nome)+'</td><td class="num">'+esc(item.unidade)+'</td>'+
+       '<td class="num"><strong>'+esc(item.padrao)+'</strong></td>'+
+       '<td class="num">'+pctModelo(item.pctDentro)+'</td>'+
+       '<td class="num">'+pctModelo(item.pctFora)+'</td>'+
+       '<td class="num">'+(item.status?'<span class="status-check '+item.status.classe+'">✓</span>':'—')+'</td>'+
+       (idx===0?'<td class="grafico" rowspan="'+m.itens.length+'">'+legendaModeloHTML()+velocimetroHTML(m.conformidade,168)+
+         '<div><strong>'+(m.conformidade===null?'sem dados':fmt(m.conformidade,1)+'% — '+(m.classificacao?m.classificacao.rotulo:''))+'</strong></div></td>':'')+
+       '</tr>';
+    }).join('');
+  }).join('');
+  var pagina1='<div class="folha">'+cabecalhoModeloHTML(i,id)+
+   '<div class="classificacao-geral"><div class="titulo">CLASSIFICAÇÃO GERAL'+
+   '<div class="resultado">'+(rel.classificacaoGeral?rel.classificacaoGeral.rotulo+' — '+fmt(rel.conformidadeGeral,1)+'% de conformidade':'SEM DADOS')+'</div>'+
+   '<div style="font-size:8.5pt;font-weight:400">Inspeção '+esc(i.numero)+' • '+(i.status==='finalizada'?'Finalizada':'Rascunho (não finalizada)')+'</div></div>'+
+   legendaModeloHTML()+velocimetroHTML(rel.conformidadeGeral,205)+'</div>'+
+   '<div class="pontos"><p><strong>Pontos Positivos:</strong></p>'+
+   (positivos.length?'<ul>'+positivos.map(function(s){
+      return '<li>✓ '+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
+      :'<p>✓ —</p>')+
+   '<p><strong>Pontos de atenção:</strong></p>'+
+   (atencao.length?'<ul>'+atencao.map(function(s){
+      return '<li>✓ '+esc(s.nome)+': '+fmt(s.conformidade,1)+'% dentro do padrão — '+s.abaixo+' abaixo, '+s.acima+' acima (média '+fmt(s.media)+' '+esc(s.unidade)+').</li>';}).join('')+'</ul>'
+      :'<p>✓ —</p>')+'</div>'+
+   '<table style="margin-top:6px"><tr><td class="local-rotulo" rowspan="2">L O C A L</td>'+
+   '<th>Nomenclatura</th><th>Dist. (km)</th><th>Área Plantada (ha)</th><th>% Área Carreador</th><th>Área Útil (ha)</th></tr>'+
+   '<tr><td style="text-align:center">'+val(id.nomenclatura)+'</td><td style="text-align:center">'+val(id.distanciaKm)+'</td>'+
+   '<td style="text-align:center">'+val(id.areaPlantada)+'</td><td style="text-align:center">—</td>'+
+   '<td style="text-align:center">'+val(id.areaUtil)+'</td></tr>'+
+   '<tr><td colspan="3">- Talhões Avaliados ====&gt; <strong>'+(id.talhao?1:0)+'</strong></td>'+
+   '<td colspan="3">Representa =&gt; <strong>—</strong></td></tr></table>'+
+   '<table class="detalhe-local"><tr><td>- Local: <strong>'+val([id.setor,id.lote,id.talhao].filter(Boolean).join(' / '))+'</strong></td>'+
+   '<td>- Talhão: <strong>'+val(id.talhao)+'</strong></td></tr>'+
+   '<tr><td>- Cana Soca: <strong>'+val(id.canaSoca)+'</strong></td><td>- Variedade: <strong>'+val(id.variedade)+'</strong></td></tr>'+
+   '<tr><td>- Idade (m): <strong>'+val(id.idadeMeses)+'</strong></td><td>- Colheita no Talhão: <strong>'+val(id.colheitaTalhao)+'</strong></td></tr>'+
+   '<tr><td>- Distância (km): <strong>'+val(id.distanciaKm)+'</strong></td><td>- Porte da Cana (m): <strong>'+val(id.porteM)+'</strong></td></tr>'+
+   '<tr><td>- Tipo de Plantio: <strong>'+val(id.tipoPlantio)+'</strong></td><td>- GPS: <strong>'+val(id.gps)+'</strong></td></tr>'+
+   '<tr><td colspan="2">- Observação: <strong>'+val(id.observacoes)+'</strong></td></tr></table>'+
+   '<table class="resultados" style="margin-top:6px"><thead>'+
+   '<tr><th colspan="2">ITENS DE INSPEÇÃO</th><th colspan="2">PARÂMETROS DA QUALIDADE</th><th colspan="3">RESULTADOS</th><th>GRÁFICOS</th></tr>'+
+   '<tr><th>Módulo</th><th>Item</th><th>un.</th><th>Padrão</th><th>% Dentro</th><th>% Fora Padrão</th><th>Status</th><th></th></tr></thead>'+
+   '<tbody>'+resultados+'</tbody></table>'+
+   '<div class="assinaturas-modelo"><div class="legenda-caixa">'+legendaModeloHTML()+'</div>'+
+   '<div class="assinatura">'+esc(i.responsavelInspecao||'')+'<br>RESPONSÁVEL TÉCNICO</div>'+
+   '<div class="assinatura">'+esc(i.responsavelUnidade||'')+'<br>RESPONSÁVEL PELA UF</div></div>'+
+   rodapeModeloHTML(1)+'</div>';
+
+  /* Página 2: fotos 01 a 08 em grade de 2 colunas */
+  var fotos='';
+  for(var n=0;n<8;n++){
+    var f=i.fotos[n];
+    fotos+='<div class="foto-modelo"><div class="quadro">'+(f?'<img src="'+f.dados+'" alt="Foto '+(n+1)+'">':'')+'</div>'+
+     '<div class="legenda">Foto '+String(n+1).padStart(2,'0')+' - '+(f?esc(f.legenda||''):'')+
+     (f?'<small>Talhão '+esc(f.talhao||id.talhao||'—')+(f.modulo?' • '+esc(f.modulo):'')+(f.amostra?' • Amostra '+esc(f.amostra):'')+
+       ' • '+dataBR(f.data)+(f.gps?' • GPS '+esc(f.gps):'')+'</small>':'')+'</div></div>';
+  }
+  var pagina2='<div class="folha">'+cabecalhoModeloHTML(i,id)+
+   '<div class="fotos-modelo">'+fotos+'</div>'+rodapeModeloHTML(2)+'</div>';
+
+  /* Página 3 (paisagem): dados coletados, 50 amostras lado a lado */
+  var colunas=rel.dados.colunas;
+  function valorDado(v,chave){
+    if(v===null||v===undefined||!isFinite(v)) return '';
+    if(chave==='tonHaCalc'||chave==='pesoKgMetro') return fmt(v,1);
+    if(chave==='paralelismo') return fmt(v,2);
+    return Number.isInteger(v)?String(v):fmt(v,2);
+  }
+  function linhaBloco(rotulo,valores){
+    return '<tr><td class="rotulo-bloco" colspan="4">'+rotulo+'</td>'+valores+'</tr>';
+  }
+  var dados='<div class="folha paisagem">'+
+   '<div class="titulo-dados">DADOS COLETADOS NA INSPEÇÃO DO PLANTIO MECANIZADO</div>'+
+   '<table class="dados-coletados"><thead>'+
+   '<tr><th colspan="3">L O C A L</th><th rowspan="2">Amostra</th>'+
+   '<th colspan="5">Procedência e Qualidade da Muda (TCPM)</th>'+
+   '<th colspan="3">Qualidade da Sulcação e Cobrição (TCPL)</th>'+
+   '<th colspan="7">Qualidade do Tolete (TCPL)</th>'+
+   '<th colspan="5">Distribuição do Tolete (TCPL)</th></tr>'+
+   '<tr><th>Código</th><th>Nomenclatura</th><th>Talhão</th>'+
+   colunas.map(function(c){return '<th>'+esc(c.rotulo)+'</th>';}).join('')+'</tr></thead><tbody>'+
+   rel.dados.linhas.map(function(linha,idx){
+     return '<tr>'+(idx===0
+       ? '<td class="vertical" rowspan="50">'+esc(i.numero)+'</td>'+
+         '<td class="vertical" rowspan="50">'+val(id.nomenclatura)+'</td>'+
+         '<td class="vertical" rowspan="50">'+val(id.talhao)+'</td>' : '')+
+      '<td>'+linha.amostra+'</td>'+
+      linha.valores.map(function(v,ci){return '<td>'+valorDado(v,colunas[ci].chave)+'</td>';}).join('')+'</tr>';
+   }).join('')+'</tbody><tfoot>'+
+   linhaBloco('QUANTIDADE',colunas.map(function(c){return '<td>'+c.quantidade+'</td>';}).join(''))+
+   linhaBloco('MÉDIA',colunas.map(function(c){return '<td>'+(c.media===null?'—':fmt(c.media,2))+'</td>';}).join(''))+
+   linhaBloco('PARÂMETROS DA QUALIDADE',colunas.map(function(c){return '<td>'+esc(c.padrao)+'</td>';}).join(''))+
+   linhaBloco('DENTRO DO ESPERADO',colunas.map(function(c){return '<td>'+(c.dentroPct===null?'—':fmt(c.dentroPct,0)+'%')+'</td>';}).join(''))+
+   linhaBloco('ABAIXO DO LIMITE INFERIOR',colunas.map(function(c){return '<td>'+(c.abaixoPct===null?'—':fmt(c.abaixoPct,0)+'%')+'</td>';}).join(''))+
+   linhaBloco('ACIMA DO LIMITE SUPERIOR',colunas.map(function(c){return '<td>'+(c.acimaPct===null?'—':fmt(c.acimaPct,0)+'%')+'</td>';}).join(''))+
+   '</tfoot></table>'+rodapeModeloHTML(3)+'</div>';
+
+  document.getElementById('relatorio').innerHTML=pagina1+pagina2+dados;
 }
 
 /* ---------- Render geral ---------- */
