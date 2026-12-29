@@ -370,18 +370,16 @@ var MODULOS_UI={
    {rotulo:'Brocadas',valor:function(a){return celulaPct(C.percentuaisMuda(a).brocadasPct,null,10);}},
    {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisMuda(a).intumescidasPct,null,10);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- sulcacao:{tela:'3',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',nomeCurto:'sulcação',nomeAmostra:'amostra de sulcação',focoRotulo:'a Profundidade da sulcação',focoPreencha:'a profundidade da sulcação',
+ sulcacao:{tela:'3',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',nomeCurto:'sulcação',nomeAmostra:'amostra de sulcação',focoRotulo:'a Profundidade da sulcação',focoPreencha:'a profundidade da sulcação',nota:'Sulcação, cobrição e paralelismo são editáveis individualmente em cada amostra: alterar um não altera os outros.',
   campos:[
    {chave:'profundidade',rotulo:'Profundidade da sulcação',unidade:'cm',tipo:'number',padrao:'15 a 25 cm'},
-   {chave:'cobricao',rotulo:'Camada de solo sobre a cana',unidade:'cm',tipo:'number',padrao:'5 a 12 cm'},
+   {chave:'cobricao',rotulo:'Cobrição (camada de solo sobre a cana)',unidade:'cm',tipo:'number',padrao:'5 a 12 cm'},
    {chave:'paralelismo',rotulo:'Paralelismo',unidade:'m',tipo:'number',padrao:'1,50 a 1,70 m'},
-   {chave:'projeto',rotulo:'Projeto de sulcação',tipo:'select',opcoes:['Sim','Não']},
    {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
   colunas:[
    {rotulo:'Profundidade (cm)',valor:function(a){return celulaValor(a.profundidade);}},
    {rotulo:'Cobrição (cm)',valor:function(a){return celulaValor(a.cobricao);}},
    {rotulo:'Paralelismo (m)',valor:function(a){return celulaValor(a.paralelismo);}},
-   {rotulo:'Projeto',valor:function(a){return celulaValor(a.projeto);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
  tolete:{tela:'4',titulo:'4. Qualidade do Tolete (TCPL)',nomeCurto:'tolete',nomeAmostra:'amostra de tolete',focoRotulo:'o Comprimento do tolete',focoPreencha:'o comprimento do tolete',
   campos:[
@@ -476,7 +474,8 @@ function renderModuloAmostras(el,i,modulo){
   el.innerHTML='<div class="cartao"><h2>'+ui.titulo+'</h2>'+cabecalhoInspecao(i)+
    '<p class="ajuda">Até '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' por inspeção ('+lista.length+' de '+MAX_AMOSTRAS+' agora). '+
    'Preencha os campos (salva automaticamente ao digitar) e toque em <strong>💾 Salvar amostra</strong>: confirma o salvamento, '+
-   'prepara a próxima amostra em branco e volta o foco para <strong>'+ui.focoRotulo+'</strong>. Preenchimento parcial é permitido.</p>'+
+   'prepara a próxima amostra em branco e volta o foco para <strong>'+ui.focoRotulo+'</strong>. Preenchimento parcial é permitido.'+
+   (ui.nota?' '+ui.nota:'')+'</p>'+
    textoSalvoHTML(modulo)+
    (cheia?'<div class="aviso">⚠️ Limite de '+MAX_AMOSTRAS+' amostras de '+ui.nomeCurto+' atingido nesta inspeção. '+
      'Para cadastrar outra, exclua uma amostra ou crie uma nova inspeção. Nenhuma amostra foi apagada automaticamente.</div>':'')+

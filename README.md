@@ -36,7 +36,10 @@ raiz do repositório e ativar o Pages na branch principal.
    campo **Altura**, pronto para a próxima.
 3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
    próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
-   paralelismo 1,50–1,70 m, projeto de sulcação sim/não, observações.
+   paralelismo 1,50–1,70 m e observações (sem campo de projeto de
+   sulcação — removido a pedido; valores antigos já guardados não são
+   apagados, mas não são exibidos nem usados). Sulcação, cobrição e
+   paralelismo são editáveis individualmente em cada amostra.
    Botão **“💾 Salvar amostra”** após os campos, igual ao da Muda: confirma
    “Amostra salva às HH:MM:SS”, prepara a próxima em branco (código
    automático; amostra vazia ou limite de 50 não cria nova) e volta o foco

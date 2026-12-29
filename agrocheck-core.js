@@ -99,8 +99,12 @@
   var MAX_AMOSTRAS_POR_MODULO = 50;
   var MODULOS_AMOSTRAS = {
     muda: { lista: 'mudaAmostras', prefixo: 'M', campos: CAMPOS_MUDA },
+    // Sem 'projeto': campo "Projeto de sulcação" removido do Modulo 03 a
+    // pedido. Sulcacao (profundidade), cobricao e paralelismo sao campos
+    // individuais de cada amostra. Valores antigos ja salvos ('projeto' /
+    // 'projetoSulcacao') nao sao apagados nem exibidos/usados (ver migracao).
     sulcacao: { lista: 'sulcacaoAmostras', prefixo: 'S',
-      campos: ['profundidade', 'cobricao', 'paralelismo', 'projeto', 'observacoes'] },
+      campos: ['profundidade', 'cobricao', 'paralelismo', 'observacoes'] },
     tolete: { lista: 'toleteAmostras', prefixo: 'T',
       campos: ['comprimento', 'numGemas', 'totalAvaliado', 'viaveis', 'danosArranquio',
         'danosRachadura', 'danosBroca', 'intumescidas', 'observacoes'] },
@@ -116,7 +120,11 @@
   function temDadosModulo(modulo, dados) {
     var cfg = MODULOS_AMOSTRAS[modulo];
     if (!cfg || !dados) return false;
-    return cfg.campos.some(function (c) {
+    // 'projeto'/'projetoSulcacao' legados contam so para nao perder amostra
+    // antiga na migracao; nao sao exibidos nem entram em conformidade.
+    var campos = modulo === 'sulcacao'
+      ? cfg.campos.concat(['projeto', 'projetoSulcacao']) : cfg.campos;
+    return campos.some(function (c) {
       return dados[c] !== null && dados[c] !== undefined && String(dados[c]).trim() !== '';
     });
   }
@@ -162,6 +170,13 @@
           cfg.campos.forEach(function (c) {
             if (a[modulo][c] !== null && a[modulo][c] !== undefined) nova[c] = a[modulo][c];
           });
+          if (modulo === 'sulcacao') {
+            // Preserva o valor antigo de "Projeto de sulcação" no
+            // armazenamento, sem exibir nem usar (campo removido).
+            ['projeto', 'projetoSulcacao'].forEach(function (c) {
+              if (a[modulo][c] !== null && a[modulo][c] !== undefined) nova[c] = a[modulo][c];
+            });
+          }
           return nova;
         });
       } else {
