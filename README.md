@@ -151,15 +151,16 @@ raiz do repositório e ativar o Pages na branch principal.
    e gráfico velocímetro com legenda ao lado de cada módulo), legenda e
    assinaturas **RESPONSÁVEL TÉCNICO / RESPONSÁVEL PELA UF**; página 2 (A4
    retrato) com **Foto 01 a Foto 08** em grade de 2 colunas com legenda;
-   páginas 3 e 4 (A4 retrato, como todas as folhas — nenhuma em paisagem)
-   **DADOS COLETADOS NA INSPEÇÃO DO PLANTIO MECANIZADO** divididos por
-   módulos para caber na vertical sem cortar colunas: página 3 com muda e
-   sulcação/cobrição, página 4 com tolete e distribuição; cada folha com
-   as 50 amostras em linhas (código, nomenclatura, talhão, amostra e as
-   colunas dos módulos, com os campos calculados), linhas **QUANTIDADE** e
+   página 3 (A4 retrato, como todas as folhas — nenhuma em paisagem)
+   **DADOS COLETADOS NA INSPEÇÃO DO PLANTIO MECANIZADO** em **uma só
+   folha vertical**, com as colunas dos 4 módulos lado a lado (código,
+   nomenclatura, talhão, amostra; muda, sulcação/cobrição, tolete e
+   distribuição, com os campos calculados), as 50 amostras em linhas,
+   cabeçalhos abreviados na vertical, margens mínimas e fonte compacta
+   para caber sem cortar coluna nem linha; linhas **QUANTIDADE** e
    **MÉDIA** e bloco **PARÂMETROS DA QUALIDADE** (dentro do esperado /
-   abaixo do limite inferior / acima do limite superior por coluna) no fim
-   de cada folha. Rodapé com Pag. x/4 e FSG-AUDI-0004 / R-00.
+   abaixo do limite inferior / acima do limite superior por coluna) na
+   mesma folha. Rodapé com Pag. x/3 e FSG-AUDI-0004 / R-00.
    Sem dados, traços honestos (nunca 100% inventado). Para PDF: imprimir →
    “Salvar como PDF”.
 

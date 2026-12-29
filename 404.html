@@ -77,6 +77,8 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
   #relatorio{display:block;color:#000;font-size:9.5pt;font-family:Arial,Helvetica,sans-serif;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{size:A4 portrait;margin:9mm}
+  @page dados{size:A4 portrait;margin:4mm}
+  .folha-dados{page:dados}
   .folha{page-break-after:always}
   .folha:last-child{page-break-after:auto}
   #relatorio table{width:100%;border-collapse:collapse;font-size:8.5pt}
@@ -114,13 +116,19 @@ footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
   .foto-modelo img{width:100%;height:100%;object-fit:cover;display:block}
   .foto-modelo .legenda{border-top:1px solid #333;text-align:center;font-size:8pt;padding:3px 6px;min-height:22px}
   .foto-modelo .legenda small{display:block;color:#444}
-  .titulo-dados{background:#d9d9d9;border:1px solid #333;text-align:center;font-weight:800;font-size:10.5pt;padding:5px}
-  .titulo-dados small{display:block;font-size:8.5pt;font-weight:700}
-  table.dados-coletados{font-size:7pt;table-layout:fixed}
-  table.dados-coletados th,table.dados-coletados td{padding:1.2px 2px;text-align:center;word-wrap:break-word}
+  .titulo-dados{background:#d9d9d9;border:1px solid #333;text-align:center;font-weight:800;font-size:10pt;padding:3px}
+  /* Dados coletados: UMA folha vertical com os 4 modulos lado a lado
+     (24 colunas). Fonte pequena, cabecalhos verticais e colunas estreitas
+     proporcionais para caber sem cortar coluna nem linha. */
+  table.dados-coletados{font-size:6.8pt;line-height:1.15;table-layout:fixed}
+  table.dados-coletados th,table.dados-coletados td{padding:.9px .5px;text-align:center;overflow:hidden}
+  table.dados-coletados thead th.grupo{font-size:6.2pt;padding:1.5px .5px}
+  table.dados-coletados thead th.cab-vertical{height:27mm;vertical-align:bottom}
+  table.dados-coletados thead th.cab-vertical span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:6.5pt}
   table.dados-coletados td.vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700}
+  table.dados-coletados tfoot{font-size:6pt}
   table.dados-coletados tfoot td,table.dados-coletados tfoot th{background:#e2efda;font-weight:700}
-  table.dados-coletados tfoot .rotulo-bloco{text-align:left}
+  table.dados-coletados tfoot .rotulo-bloco{text-align:left;font-size:5.8pt}
 }
 </style>
 </head>
@@ -1188,7 +1196,7 @@ function cabecalhoModeloHTML(i,id){
    '<td class="cab-data"><strong>DATA:</strong> '+dataBR(id.data)+'<br><strong>Dia da Semana:</strong> '+esc(diaSemana(id.data)||'—')+'</td></tr></table>';
 }
 function rodapeModeloHTML(pagina){
-  return '<div class="rodape-modelo"><span>AGROCHECK</span><span>Pag. '+pagina+'/4</span><span>FSG-AUDI-0004 / R-00</span></div>';
+  return '<div class="rodape-modelo"><span>AGROCHECK</span><span>Pag. '+pagina+'/3</span><span>FSG-AUDI-0004 / R-00</span></div>';
 }
 function montarRelatorio(i){
   C.migrarModulos(i);
@@ -1260,60 +1268,66 @@ function montarRelatorio(i){
   var pagina2='<div class="folha">'+cabecalhoModeloHTML(i,id)+
    '<div class="fotos-modelo">'+fotos+'</div>'+rodapeModeloHTML(2)+'</div>';
 
-  /* Páginas 3 e 4 (A4 retrato/vertical, como todas): dados coletados
-     divididos por módulos para caber na vertical sem cortar colunas —
-     página 3: Muda + Sulcação/Cobrição; página 4: Tolete + Distribuição.
-     Cada folha traz as 50 amostras e, no fim, QUANTIDADE/MÉDIA/PARÂMETROS
-     das suas colunas. */
+  /* Página 3 (A4 retrato/vertical, como todas): DADOS COLETADOS em UMA
+     só folha, com as colunas dos 4 módulos lado a lado, as 50 amostras e,
+     no fim, QUANTIDADE/MÉDIA/PARÂMETROS DA QUALIDADE de todas as colunas.
+     Cabeçalhos abreviados na vertical (nome completo no title) e colunas
+     estreitas proporcionais para não cortar coluna nem linha. */
   var colunas=rel.dados.colunas;
+  var rotulosCurtos={altura:'Altura (cm)',diametro:'Diâmetro (mm)',totalGemas:'Total gemas',
+    brocadas:'Brocadas',intumescidas:'Intumescidas',profundidade:'Sulcação (cm)',
+    cobricao:'Cobrição (cm)',paralelismo:'Paralelismo (m)',comprimento:'Comprimento (cm)',
+    numGemas:'Gemas/tolete',viaveisCalc:'Viáveis (calc.)',danosArranquio:'Arranquio',
+    danosRachadura:'Rachadura',danosBroca:'Broca',intumescidasTolete:'Intumescidas',
+    totalGemasMetroCalc:'Total/m (calc.)',inviaveisMetro:'Inviáveis/m',
+    viaveisMetro:'Viáveis/m',pesoKgMetro:'Peso (kg/m/L)',tonHaCalc:'Cana t/ha (calc.)'};
+  var gruposDados=[
+    {nome:'MUDA (TCPM)',inicio:0,fim:5},
+    {nome:'SULCAÇÃO/COBRIÇÃO (TCPL)',inicio:5,fim:8},
+    {nome:'TOLETE (TCPL)',inicio:8,fim:15},
+    {nome:'DISTRIBUIÇÃO (TCPL)',inicio:15,fim:20}];
   function valorDado(v,chave){
     if(v===null||v===undefined||!isFinite(v)) return '';
     if(chave==='tonHaCalc'||chave==='pesoKgMetro') return fmt(v,1);
     if(chave==='paralelismo') return fmt(v,2);
     return Number.isInteger(v)?String(v):fmt(v,2);
   }
-  function folhaDados(subtitulo,grupos,pagina){
-    var cols=[];
-    grupos.forEach(function(g){
-      for(var ci=g.inicio;ci<g.fim;ci++) cols.push({col:colunas[ci],indice:ci});
-    });
-    function linhaBloco(rotulo,valores){
-      return '<tr><td class="rotulo-bloco" colspan="4">'+rotulo+'</td>'+valores+'</tr>';
-    }
-    return '<div class="folha">'+
-     '<div class="titulo-dados">DADOS COLETADOS NA INSPEÇÃO DO PLANTIO MECANIZADO'+
-     '<small>'+esc(subtitulo)+'</small></div>'+
-     '<table class="dados-coletados"><thead>'+
-     '<tr><th colspan="3">L O C A L</th><th rowspan="2">Amostra</th>'+
-     grupos.map(function(g){
-       return '<th colspan="'+(g.fim-g.inicio)+'">'+esc(g.nome)+'</th>';
-     }).join('')+'</tr>'+
-     '<tr><th>Código</th><th>Nomenclatura</th><th>Talhão</th>'+
-     cols.map(function(c){return '<th>'+esc(c.col.rotulo)+'</th>';}).join('')+'</tr></thead><tbody>'+
-     rel.dados.linhas.map(function(linha,idx){
-       return '<tr>'+(idx===0
-         ? '<td class="vertical" rowspan="50">'+esc(i.numero)+'</td>'+
-           '<td class="vertical" rowspan="50">'+val(id.nomenclatura)+'</td>'+
-           '<td class="vertical" rowspan="50">'+val(id.talhao)+'</td>' : '')+
-        '<td>'+linha.amostra+'</td>'+
-        cols.map(function(c){
-          return '<td>'+valorDado(linha.valores[c.indice],c.col.chave)+'</td>';
-        }).join('')+'</tr>';
-     }).join('')+'</tbody><tfoot>'+
-     linhaBloco('QUANTIDADE',cols.map(function(c){return '<td>'+c.col.quantidade+'</td>';}).join(''))+
-     linhaBloco('MÉDIA',cols.map(function(c){return '<td>'+(c.col.media===null?'—':fmt(c.col.media,2))+'</td>';}).join(''))+
-     linhaBloco('PARÂMETROS DA QUALIDADE',cols.map(function(c){return '<td>'+esc(c.col.padrao)+'</td>';}).join(''))+
-     linhaBloco('DENTRO DO ESPERADO',cols.map(function(c){return '<td>'+(c.col.dentroPct===null?'—':fmt(c.col.dentroPct,0)+'%')+'</td>';}).join(''))+
-     linhaBloco('ABAIXO DO LIMITE INFERIOR',cols.map(function(c){return '<td>'+(c.col.abaixoPct===null?'—':fmt(c.col.abaixoPct,0)+'%')+'</td>';}).join(''))+
-     linhaBloco('ACIMA DO LIMITE SUPERIOR',cols.map(function(c){return '<td>'+(c.col.acimaPct===null?'—':fmt(c.col.acimaPct,0)+'%')+'</td>';}).join(''))+
-     '</tfoot></table>'+rodapeModeloHTML(pagina)+'</div>';
+  function linhaBloco(rotulo,valores){
+    return '<tr><td class="rotulo-bloco" colspan="4">'+rotulo+'</td>'+valores+'</tr>';
   }
-  var dados=folhaDados('Procedência e Qualidade da Muda (TCPM) • Qualidade da Sulcação e Cobrição (TCPL)',
-      [{nome:'Procedência e Qualidade da Muda (TCPM)',inicio:0,fim:5},
-       {nome:'Qualidade da Sulcação e Cobrição (TCPL)',inicio:5,fim:8}],3)+
-    folhaDados('Qualidade do Tolete (TCPL) • Distribuição do Tolete (TCPL)',
-      [{nome:'Qualidade do Tolete (TCPL)',inicio:8,fim:15},
-       {nome:'Distribuição do Tolete (TCPL)',inicio:15,fim:20}],4);
+  var larguras=[4.6,4.6,4.2,3.4].concat(colunas.map(function(){return 4.16;}));
+  var dados='<div class="folha folha-dados">'+
+   '<div class="titulo-dados">DADOS COLETADOS NA INSPEÇÃO DO PLANTIO MECANIZADO</div>'+
+   '<table class="dados-coletados"><colgroup>'+
+   larguras.map(function(w){return '<col style="width:'+w+'%">';}).join('')+'</colgroup><thead>'+
+   '<tr><th class="grupo" colspan="3">L O C A L</th><th class="grupo" rowspan="2">Amostra</th>'+
+   gruposDados.map(function(g){
+     return '<th class="grupo" colspan="'+(g.fim-g.inicio)+'">'+esc(g.nome)+'</th>';
+   }).join('')+'</tr>'+
+   '<tr><th class="cab-vertical"><span>Código</span></th>'+
+   '<th class="cab-vertical"><span>Nomenclatura</span></th>'+
+   '<th class="cab-vertical"><span>Talhão</span></th>'+
+   colunas.map(function(c){
+     return '<th class="cab-vertical" title="'+esc(c.rotulo)+'"><span>'+
+       esc(rotulosCurtos[c.chave]||c.rotulo)+'</span></th>';
+   }).join('')+'</tr></thead><tbody>'+
+   rel.dados.linhas.map(function(linha,idx){
+     return '<tr>'+(idx===0
+       ? '<td class="vertical" rowspan="50">'+esc(i.numero)+'</td>'+
+         '<td class="vertical" rowspan="50">'+val(id.nomenclatura)+'</td>'+
+         '<td class="vertical" rowspan="50">'+val(id.talhao)+'</td>' : '')+
+      '<td>'+linha.amostra+'</td>'+
+      linha.valores.map(function(v,ci){
+        return '<td>'+valorDado(v,colunas[ci].chave)+'</td>';
+      }).join('')+'</tr>';
+   }).join('')+'</tbody><tfoot>'+
+   linhaBloco('QUANTIDADE',colunas.map(function(c){return '<td>'+c.quantidade+'</td>';}).join(''))+
+   linhaBloco('MÉDIA',colunas.map(function(c){return '<td>'+(c.media===null?'—':fmt(c.media,2))+'</td>';}).join(''))+
+   linhaBloco('PARÂMETROS DA QUALIDADE',colunas.map(function(c){return '<td>'+esc(c.padrao)+'</td>';}).join(''))+
+   linhaBloco('DENTRO DO ESPERADO',colunas.map(function(c){return '<td>'+(c.dentroPct===null?'—':fmt(c.dentroPct,0)+'%')+'</td>';}).join(''))+
+   linhaBloco('ABAIXO DO LIMITE INFERIOR',colunas.map(function(c){return '<td>'+(c.abaixoPct===null?'—':fmt(c.abaixoPct,0)+'%')+'</td>';}).join(''))+
+   linhaBloco('ACIMA DO LIMITE SUPERIOR',colunas.map(function(c){return '<td>'+(c.acimaPct===null?'—':fmt(c.acimaPct,0)+'%')+'</td>';}).join(''))+
+   '</tfoot></table>'+rodapeModeloHTML(3)+'</div>';
 
   document.getElementById('relatorio').innerHTML=pagina1+pagina2+dados;
 }
