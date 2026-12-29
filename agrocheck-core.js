@@ -111,6 +111,10 @@
     tolete: { lista: 'toleteAmostras', prefixo: 'T',
       campos: ['comprimento', 'numGemas', 'totalAvaliado', 'viaveis', 'danosArranquio',
         'danosRachadura', 'danosBroca', 'intumescidas', 'observacoes'] },
+    // 'totalGemasMetro' segue nos campos so para preservar valor antigo ja
+    // salvo no armazenamento/migracao: nao e editavel nem etapa sequencial;
+    // o exibido/usado e o calculado (totalGemasDistribuicao) quando ha
+    // viaveis e/ou inviaveis.
     distribuicao: { lista: 'distribuicaoAmostras', prefixo: 'D',
       campos: ['totalGemasMetro', 'viaveisMetro', 'inviaveisMetro', 'pesoKgMetro', 'tonHa', 'observacoes'] }
   };
@@ -153,6 +157,18 @@
     var danos = ['danosArranquio', 'danosRachadura', 'danosBroca', 'intumescidas']
       .reduce(function (soma, campo) { return soma + (num(a[campo]) || 0); }, 0);
     return Math.max(0, base - danos);
+  }
+  // Total de gemas por metro da distribuicao: NAO e campo editavel.
+  // Calculado automaticamente = Gemas viaveis + Gemas inviaveis. Sem
+  // nenhum dos dois, retorna null (em branco, sem inventar); com so um,
+  // o outro conta como 0 na soma. Valor antigo ja salvo em
+  // 'totalGemasMetro' nao e apagado do armazenamento, mas o exibido/usado
+  // e este calculado quando ha viaveis e/ou inviaveis.
+  function totalGemasDistribuicao(amostra) {
+    var a = amostra || {};
+    var viaveis = num(a.viaveisMetro), inviaveis = num(a.inviaveisMetro);
+    if (viaveis === null && inviaveis === null) return null;
+    return (viaveis || 0) + (inviaveis || 0);
   }
   // Percentuais automaticos de uma amostra de tolete (denominador configuravel).
   function percentuaisTolete(amostra, config) {
@@ -226,6 +242,9 @@
   // "Gemas viaveis" tambem nao e etapa editavel: e calculado
   // automaticamente (ver gemasViaveisTolete) conforme os danos sao
   // editados, e aparece calculado na coleta sequencial.
+  // Na Distribuicao, "Total de gemas por metro" tambem nao e etapa
+  // editavel: e calculado automaticamente (ver totalGemasDistribuicao,
+  // viaveis + inviaveis) e aparece calculado na coleta sequencial.
   var ETAPAS_POR_MODULO = {
     muda: [
       { campo: 'altura', rotulo: 'Altura', curto: 'Altura',
@@ -262,8 +281,6 @@
         unidade: 'quantidade', padrao: 'máx. 5% (denominador configurável)' }
     ],
     distribuicao: [
-      { campo: 'totalGemasMetro', rotulo: 'Total de gemas por metro', curto: 'Total de gemas por metro',
-        unidade: 'gemas/m', padrao: 'sem padrão definido no formulário' },
       { campo: 'viaveisMetro', rotulo: 'Gemas viáveis por metro linear', curto: 'Gemas viáveis',
         unidade: 'gemas/m', padrao: '10 a 30 gemas/m' },
       { campo: 'inviaveisMetro', rotulo: 'Gemas inviáveis por metro', curto: 'Gemas inviáveis',
@@ -313,11 +330,18 @@
     var chave = modulo + 'Coleta';
     var salvo = inspecao[chave];
     if (salvo && typeof salvo === 'object' && isFinite(salvo.etapa) && isFinite(salvo.posicao)) {
+      var etapaSalva = Math.floor(salvo.etapa);
+      // Estado salvo antes de o "Total de gemas por metro" sair das etapas
+      // da distribuicao (sem 'versao'): os indices antigos eram total=0,
+      // viaveis=1, inviaveis=2, peso=3, cana=4. Desloca para a etapa nova
+      // correspondente, sem perder a posicao nem concluir de novo.
+      if (modulo === 'distribuicao' && salvo.versao !== 2) etapaSalva = Math.max(0, etapaSalva - 1);
       inspecao[chave] = {
-        etapa: Math.min(etapas.length - 1, Math.max(0, Math.floor(salvo.etapa))),
+        etapa: Math.min(etapas.length - 1, Math.max(0, etapaSalva)),
         posicao: Math.min(MAX_AMOSTRAS_POR_MODULO - 1, Math.max(0, Math.floor(salvo.posicao))),
         concluida: !!salvo.concluida
       };
+      if (modulo === 'distribuicao') inspecao[chave].versao = 2;
       return inspecao[chave];
     }
     var contagem = contagemEtapas(inspecao, modulo);
@@ -325,6 +349,7 @@
     inspecao[chave] = etapa === -1
       ? { etapa: etapas.length - 1, posicao: MAX_AMOSTRAS_POR_MODULO - 1, concluida: true }
       : { etapa: etapa, posicao: primeiraPosicaoVazia(inspecao, modulo, etapa), concluida: false };
+    if (modulo === 'distribuicao') inspecao[chave].versao = 2;
     return inspecao[chave];
   }
   // Garante a amostra da posicao (cria as intermediarias em branco com
@@ -561,7 +586,8 @@
     MAX_AMOSTRAS_POR_MODULO: MAX_AMOSTRAS_POR_MODULO, MODULOS_AMOSTRAS: MODULOS_AMOSTRAS,
     amostraModuloVazia: amostraModuloVazia, temDadosModulo: temDadosModulo,
     listaModulo: listaModulo, podeAdicionarAmostra: podeAdicionarAmostra,
-    gemasViaveisTolete: gemasViaveisTolete, percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
+    gemasViaveisTolete: gemasViaveisTolete, totalGemasDistribuicao: totalGemasDistribuicao,
+    percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
     amostrasDoModulo: amostrasDoModulo, resumoModulo: resumoModulo,
     ETAPAS_POR_MODULO: ETAPAS_POR_MODULO, etapasModulo: etapasModulo,
     codigoAmostraModulo: codigoAmostraModulo, contagemEtapas: contagemEtapas,

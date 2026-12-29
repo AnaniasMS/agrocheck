@@ -367,13 +367,13 @@ function celulaPct(valor,min,max){
   return '<span class="st-'+C.statusValor(valor,min,max)+'">'+fmt(valor,1)+'%</span>';
 }
 function valorCalculadoHTML(amostra,modulo,chave){
-  // Unico campo calculado: Gemas viaveis do tolete (somente leitura).
-  // Sem numero de gemas, em branco (sem inventar).
-  if(modulo==='tolete'&&chave==='viaveis'){
-    var v=C.gemasViaveisTolete(amostra);
-    return v===null?'':String(v).replace('.',',');
-  }
-  return '';
+  // Campos calculados (somente leitura): Gemas viaveis do tolete e Total
+  // de gemas por metro da distribuicao. Sem base, em branco (sem inventar).
+  var v=null;
+  if(modulo==='tolete'&&chave==='viaveis') v=C.gemasViaveisTolete(amostra);
+  else if(modulo==='distribuicao'&&chave==='totalGemasMetro') v=C.totalGemasDistribuicao(amostra);
+  else return '';
+  return v===null?'':String(v).replace('.',',');
 }
 var MODULOS_UI={
  muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',focoRotulo:'a Altura',focoPreencha:'a altura',
@@ -425,16 +425,17 @@ var MODULOS_UI={
    {rotulo:'Broca',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).brocaPct,null,5);}},
    {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).intumescidasPct,null,5);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'o Total de gemas por metro',focoPreencha:'o total de gemas por metro',
+ distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'as Gemas viáveis por metro linear',focoPreencha:'as gemas viáveis por metro linear',nota:'<strong>Total de gemas por metro não é editável: é calculado automaticamente</strong> (gemas viáveis + gemas inviáveis) e atualiza na hora conforme você edita viáveis e inviáveis.',
   campos:[
-   {chave:'totalGemasMetro',rotulo:'Total de gemas por metro',unidade:'gemas/m',tipo:'number'},
    {chave:'viaveisMetro',rotulo:'Gemas viáveis por metro linear',unidade:'gemas/m',tipo:'number',padrao:'10 a 30 gemas/m'},
    {chave:'inviaveisMetro',rotulo:'Gemas inviáveis por metro',unidade:'gemas/m',tipo:'number'},
+   {chave:'totalGemasMetro',rotulo:'Total de gemas por metro (calculado automaticamente)',unidade:'gemas/m',tipo:'number',calculado:true,padrao:'gemas viáveis + gemas inviáveis'},
    {chave:'pesoKgMetro',rotulo:'Peso da cana por metro linear',unidade:'kg/m/L',tipo:'number',padrao:'1,2 a 3,0 kg/m/L (unidade pendente de validação)'},
    {chave:'tonHa',rotulo:'Cana plantada',unidade:'t/ha',tipo:'number',padrao:'10 a 25 t/ha'},
    {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
   colunas:[
-   {rotulo:'Total gemas/m',valor:function(a){return celulaValor(a.totalGemasMetro);}},
+   {rotulo:'Total gemas/m (calc.)',valor:function(a){var t=C.totalGemasDistribuicao(a);
+     return t===null?'—':esc(String(t).replace('.',','));}},
    {rotulo:'Viáveis/m',valor:function(a){return celulaValor(a.viaveisMetro);}},
    {rotulo:'Inviáveis/m',valor:function(a){return celulaValor(a.inviaveisMetro);}},
    {rotulo:'Peso (kg/m/L)',valor:function(a){return celulaValor(a.pesoKgMetro);}},
@@ -457,6 +458,11 @@ function resultadoAmostraHTML(amostra,modulo){
     return '<tr><td>'+esc(ind.nome)+'</td><td>'+esc(C.padraoTexto(ind))+'</td><td>'+(v===null?'—':fmt(v)+' '+esc(ind.unidade))+'</td>'+
       '<td>'+(s?'<span class="st-'+s+'">'+(s==='dentro'?'✔ Dentro':s==='abaixo'?'⬇ Abaixo':'⬆ Acima')+'</span>':'<span class="ajuda">sem dado</span>')+'</td></tr>';
   }).join('');
+  if(modulo==='distribuicao'){
+    var totalCalc=C.totalGemasDistribuicao(amostra);
+    linhas+='<tr><td>Total de gemas por metro (calculado automaticamente)</td><td>gemas viáveis + gemas inviáveis</td><td>'+
+      (totalCalc===null?'—':fmt(totalCalc)+' gemas/m')+'</td><td><span class="ajuda">calculado</span></td></tr>';
+  }
   return '<h3>Resultado desta amostra</h3><div class="rolagem"><table><tr><th>Indicador</th><th>Padrão</th><th>Valor</th><th>Situação</th></tr>'+linhas+'</table></div>';
 }
 function linhasModuloHTML(i,modulo){
@@ -518,6 +524,9 @@ function painelSequencialHTML(i,modulo){
       'o denominador dos percentuais segue a configuração do Administrador, sem presumir. '+
       '<strong>Gemas viáveis não é etapa editável: aparece calculado automaticamente</strong> '+
       '(número de gemas − arranquio − rachadura − broca − intumescidas) conforme os danos são editados.'
+    : modulo==='distribuicao'
+    ? ' <strong>Total de gemas por metro não é etapa editável: aparece calculado automaticamente</strong> '+
+      '(gemas viáveis + gemas inviáveis) conforme viáveis e inviáveis são editados.'
     : '';
   var cabecalho='<div class="sequencial" id="'+modulo+'-sequencial"><h3>🔢 Coleta sequencial por indicador</h3>'+
    '<p class="ajuda">Primeiro edite as '+MAX_AMOSTRAS+' amostras do primeiro indicador; '+
@@ -527,11 +536,13 @@ function painelSequencialHTML(i,modulo){
    'Toque numa etapa para voltar e corrigir. A edição individual de cada amostra continua na tabela/formulário abaixo.'+nota+'</p>'+
    '<div class="etapas">'+botoesEtapa+'</div>';
   var linhaViaveis='';
-  if(modulo==='tolete'){
+  if(modulo==='tolete'||modulo==='distribuicao'){
     var amostraViav=estado.concluida?null:C.amostraAtualColeta(i,modulo);
-    var vViav=amostraViav?C.gemasViaveisTolete(amostraViav):null;
-    linhaViaveis='<p class="contador" id="seq-viaveis">Gemas viáveis (calculado automaticamente)'+
-      (amostraViav?' — amostra '+esc(amostraViav.codigo||C.codigoAmostraModulo(modulo,estado.posicao)):'')+
+    var vViav=!amostraViav?null:(modulo==='tolete'
+      ? C.gemasViaveisTolete(amostraViav) : C.totalGemasDistribuicao(amostraViav));
+    linhaViaveis='<p class="contador" id="'+(modulo==='tolete'?'seq-viaveis':'seq-total')+'">'+
+      (modulo==='tolete'?'Gemas viáveis':'Total de gemas por metro')+' (calculado automaticamente)'+
+      (estado.concluida?'':' — amostra '+esc((amostraViav&&amostraViav.codigo)||C.codigoAmostraModulo(modulo,estado.posicao)))+
       ': <strong>'+(vViav===null?'—':esc(String(vViav).replace('.',',')))+'</strong></p>';
   }
   if(estado.concluida){
@@ -594,18 +605,22 @@ function renderModuloAmostras(el,i,modulo){
     var res=document.getElementById('resultado-'+modulo);
     if(res&&amostra) res.innerHTML=resultadoAmostraHTML(amostra,modulo);
     document.getElementById('resumo-'+modulo).innerHTML=resumoModuloHTML(i,modulo);
-    if(modulo==='tolete'){
-      // Gemas viaveis calculado atualiza na hora ao editar numero de
-      // gemas/danos (individual ou sequencial), sem recarregar a tela.
-      var campoViav=document.getElementById('tolete-viaveis');
-      if(campoViav&&amostra) campoViav.value=valorCalculadoHTML(amostra,'tolete','viaveis');
-      var linhaSeqViav=document.getElementById('seq-viaveis');
+    if(modulo==='tolete'||modulo==='distribuicao'){
+      // Campo calculado atualiza na hora ao editar os campos da conta
+      // (individual ou sequencial), sem recarregar a tela: Gemas viaveis
+      // do tolete e Total de gemas por metro da distribuicao.
+      var chaveCalc=modulo==='tolete'?'viaveis':'totalGemasMetro';
+      var campoViav=document.getElementById(modulo+'-'+chaveCalc);
+      if(campoViav&&amostra) campoViav.value=valorCalculadoHTML(amostra,modulo,chaveCalc);
+      var linhaSeqViav=document.getElementById(modulo==='tolete'?'seq-viaveis':'seq-total');
       if(linhaSeqViav){
         var estadoViav=C.estadoColeta(i,modulo);
         var amostraViav2=estadoViav.concluida?null:C.amostraAtualColeta(i,modulo);
-        var vViav2=amostraViav2?C.gemasViaveisTolete(amostraViav2):null;
-        linhaSeqViav.innerHTML='Gemas viáveis (calculado automaticamente)'+
-          (amostraViav2?' — amostra '+esc(amostraViav2.codigo||C.codigoAmostraModulo(modulo,estadoViav.posicao)):'')+
+        var vViav2=!amostraViav2?null:(modulo==='tolete'
+          ? C.gemasViaveisTolete(amostraViav2) : C.totalGemasDistribuicao(amostraViav2));
+        linhaSeqViav.innerHTML=(modulo==='tolete'?'Gemas viáveis':'Total de gemas por metro')+
+          ' (calculado automaticamente)'+
+          (estadoViav.concluida?'':' — amostra '+esc((amostraViav2&&amostraViav2.codigo)||C.codigoAmostraModulo(modulo,estadoViav.posicao)))+
           ': <strong>'+(vViav2===null?'—':esc(String(vViav2).replace('.',',')))+'</strong>';
       }
     }
@@ -769,8 +784,8 @@ function renderModuloAmostras(el,i,modulo){
   // nos quatro). Salva na hora (o autosave ao digitar continua), confirma
   // com horario, prepara a proxima amostra em branco e volta o foco para o
   // primeiro campo do modulo (Muda: Altura; Sulcacao: Profundidade da
-  // sulcacao; Tolete: Comprimento do tolete; Distribuicao: Total de gemas
-  // por metro). Amostra vazia ou limite de 50 nao cria nova.
+  // sulcacao; Tolete: Comprimento do tolete; Distribuicao: Gemas viaveis
+  // por metro linear). Amostra vazia ou limite de 50 nao cria nova.
   var salvarAmostraBtn=document.getElementById('salvar-'+modulo);
   if(salvarAmostraBtn&&amostra) salvarAmostraBtn.onclick=function(){
     if(somenteLeitura()) return;
