@@ -105,6 +105,9 @@
     // 'projetoSulcacao') nao sao apagados nem exibidos/usados (ver migracao).
     sulcacao: { lista: 'sulcacaoAmostras', prefixo: 'S',
       campos: ['profundidade', 'cobricao', 'paralelismo', 'observacoes'] },
+    // 'viaveis' segue nos campos so para preservar valor antigo ja salvo
+    // no armazenamento/migracao: nao e editavel nem etapa sequencial; o
+    // exibido/usado e o calculado (gemasViaveisTolete) quando ha base.
     tolete: { lista: 'toleteAmostras', prefixo: 'T',
       campos: ['comprimento', 'numGemas', 'totalAvaliado', 'viaveis', 'danosArranquio',
         'danosRachadura', 'danosBroca', 'intumescidas', 'observacoes'] },
@@ -136,12 +139,28 @@
     var lista = listaModulo(inspecao, modulo);
     return (lista ? lista.length : 0) < MAX_AMOSTRAS_POR_MODULO;
   }
+  // Gemas viaveis do tolete: NAO e campo editavel. Calculado
+  // automaticamente = Numero de gemas - Danos por arranquio - Danos por
+  // rachadura - Danos por broca - Gemas intumescidas, nunca abaixo de
+  // zero. Sem o numero de gemas (base), retorna null (sem inventar);
+  // dano vazio conta como 0 no calculo quando a base existe. Valor
+  // antigo ja salvo em 'viaveis' nao e apagado do armazenamento, mas o
+  // exibido/usado e este calculado quando ha base.
+  function gemasViaveisTolete(amostra) {
+    var a = amostra || {};
+    var base = num(a.numGemas);
+    if (base === null) return null;
+    var danos = ['danosArranquio', 'danosRachadura', 'danosBroca', 'intumescidas']
+      .reduce(function (soma, campo) { return soma + (num(a[campo]) || 0); }, 0);
+    return Math.max(0, base - danos);
+  }
   // Percentuais automaticos de uma amostra de tolete (denominador configuravel).
   function percentuaisTolete(amostra, config) {
     var a = amostra || {};
     var den = denominadorTolete({ tolete: a }, config);
     return {
-      viaveisPct: pct(a.viaveis, den),
+      viaveis: gemasViaveisTolete(a),
+      viaveisPct: pct(gemasViaveisTolete(a), den),
       arranquioPct: pct(a.danosArranquio, den),
       rachaduraPct: pct(a.danosRachadura, den),
       brocaPct: pct(a.danosBroca, den),
@@ -204,6 +223,9 @@
   // Na Muda, "Gemas viaveis" continua fora (campo removido a pedido).
   // No Tolete, o "Total avaliado" nao e etapa: continua editavel
   // individualmente e o denominador dos % segue configuravel, sem presumir.
+  // "Gemas viaveis" tambem nao e etapa editavel: e calculado
+  // automaticamente (ver gemasViaveisTolete) conforme os danos sao
+  // editados, e aparece calculado na coleta sequencial.
   var ETAPAS_POR_MODULO = {
     muda: [
       { campo: 'altura', rotulo: 'Altura', curto: 'Altura',
@@ -230,8 +252,6 @@
         unidade: 'cm', padrao: '30 a 45 cm' },
       { campo: 'numGemas', rotulo: 'Número de gemas', curto: 'Número de gemas',
         unidade: 'gemas', padrao: '2 a 4 gemas' },
-      { campo: 'viaveis', rotulo: 'Gemas viáveis', curto: 'Gemas viáveis',
-        unidade: 'quantidade', padrao: 'mín. 80% (denominador configurável)' },
       { campo: 'danosArranquio', rotulo: 'Danos por arranquio', curto: 'Danos por arranquio',
         unidade: 'quantidade', padrao: 'máx. 5% (denominador configurável)' },
       { campo: 'danosRachadura', rotulo: 'Danos por rachadura', curto: 'Danos por rachadura',
@@ -430,7 +450,7 @@
     { id: 'tolete.numGemas', modulo: 'tolete', nome: 'Número de gemas', unidade: 'gemas', min: 2, max: 4,
       valor: function (a) { return num(a.tolete && a.tolete.numGemas); } },
     { id: 'tolete.viaveisPct', modulo: 'tolete', nome: 'Gemas viáveis', unidade: '%', min: 80, max: null,
-      valor: function (a, c) { return pct(a.tolete && a.tolete.viaveis, denominadorTolete(a, c)); } },
+      valor: function (a, c) { return pct(gemasViaveisTolete(a.tolete), denominadorTolete(a, c)); } },
     { id: 'tolete.arranquioPct', modulo: 'tolete', nome: 'Danos por arranquio', unidade: '%', min: null, max: 5,
       valor: function (a, c) { return pct(a.tolete && a.tolete.danosArranquio, denominadorTolete(a, c)); } },
     { id: 'tolete.rachaduraPct', modulo: 'tolete', nome: 'Danos por rachadura', unidade: '%', min: null, max: 5,
@@ -541,7 +561,7 @@
     MAX_AMOSTRAS_POR_MODULO: MAX_AMOSTRAS_POR_MODULO, MODULOS_AMOSTRAS: MODULOS_AMOSTRAS,
     amostraModuloVazia: amostraModuloVazia, temDadosModulo: temDadosModulo,
     listaModulo: listaModulo, podeAdicionarAmostra: podeAdicionarAmostra,
-    percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
+    gemasViaveisTolete: gemasViaveisTolete, percentuaisTolete: percentuaisTolete, migrarModulos: migrarModulos,
     amostrasDoModulo: amostrasDoModulo, resumoModulo: resumoModulo,
     ETAPAS_POR_MODULO: ETAPAS_POR_MODULO, etapasModulo: etapasModulo,
     codigoAmostraModulo: codigoAmostraModulo, contagemEtapas: contagemEtapas,

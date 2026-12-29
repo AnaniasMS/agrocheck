@@ -68,14 +68,22 @@ raiz do repositório e ativar o Pages na branch principal.
 4. **Tolete (TCPL)** — até **50 amostras** próprias por inspeção.
    Comprimento 30–45 cm, 2–4 gemas, viáveis ≥80%, danos
    (arranquio/rachadura/broca) e intumescidas ≤5% cada, com percentuais
-   automáticos por amostra. Botão **“💾 Salvar amostra”** após os campos,
+   automáticos por amostra. **Gemas viáveis não é editável: é calculado
+   automaticamente** = número de gemas − danos por arranquio − danos por
+   rachadura − danos por broca − gemas intumescidas (nunca abaixo de
+   zero; sem o número de gemas, fica em branco), atualizando na hora
+   conforme os danos são editados — na edição individual, na coleta
+   sequencial, na tabela e no relatório. Valor antigo já salvo não é
+   apagado do armazenamento, mas o exibido/usado é o calculado quando há
+   base. Botão **“💾 Salvar amostra”** após os campos,
    igual ao da Muda (confirmação com horário, próxima em branco com código
    automático, vazia/limite de 50 sem criar nova) e foco de volta para
    **Comprimento do tolete**.
    **Coleta sequencial por indicador** (painel no topo do módulo, mesmo
-   critério): **Comprimento (50) → Número de gemas (50) → Gemas viáveis
-   (50) → Danos por arranquio (50) → Danos por rachadura (50) → Danos por
-   broca (50) → Gemas intumescidas (50)**, com contador, Salvar e
+   critério): **Comprimento (50) → Número de gemas (50) → Danos por
+   arranquio (50) → Danos por rachadura (50) → Danos por broca (50) →
+   Gemas intumescidas (50)** (gemas viáveis fora da sequência, aparecendo
+   calculado automaticamente), com contador, Salvar e
    próxima/Enter, foco de volta ao campo, pular sem preencher, anterior e
    botões de etapa; valores nas amostras **T01–T50** correspondentes. O
    campo **Total avaliado** não entra na sequência: continua editável

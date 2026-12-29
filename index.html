@@ -205,6 +205,11 @@ function campoHTML(prefixo,campo,valor,extra){
       return '<option '+(valor===o?'selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';
   }else if(campo.tipo==='textarea'){
     controle='<textarea id="'+id+'" data-campo="'+campo.chave+'" rows="3">'+esc(valor||'')+'</textarea>';
+  }else if(campo.calculado){
+    // Campo calculado automaticamente: somente leitura, sem data-campo
+    // (nao e editavel nem gravado pela digitacao; atualiza ao editar os
+    // campos que entram no calculo).
+    controle='<input id="'+id+'" type="text" readonly aria-readonly="true" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'>';
   }else{
     var tipo=campo.tipo||'text';
     controle='<input id="'+id+'" data-campo="'+campo.chave+'" type="'+tipo+'" value="'+esc(valor==null?'':valor)+'" '+
@@ -361,6 +366,15 @@ function celulaPct(valor,min,max){
   if(valor===null||valor===undefined) return '—';
   return '<span class="st-'+C.statusValor(valor,min,max)+'">'+fmt(valor,1)+'%</span>';
 }
+function valorCalculadoHTML(amostra,modulo,chave){
+  // Unico campo calculado: Gemas viaveis do tolete (somente leitura).
+  // Sem numero de gemas, em branco (sem inventar).
+  if(modulo==='tolete'&&chave==='viaveis'){
+    var v=C.gemasViaveisTolete(amostra);
+    return v===null?'':String(v).replace('.',',');
+  }
+  return '';
+}
 var MODULOS_UI={
  muda:{tela:'2',titulo:'2. Procedência e Qualidade da Muda (TCPM)',nomeCurto:'muda',nomeAmostra:'amostra de muda',focoRotulo:'a Altura',focoPreencha:'a altura',
   campos:[
@@ -388,21 +402,24 @@ var MODULOS_UI={
    {rotulo:'Cobrição (cm)',valor:function(a){return celulaValor(a.cobricao);}},
    {rotulo:'Paralelismo (m)',valor:function(a){return celulaValor(a.paralelismo);}},
    {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
- tolete:{tela:'4',titulo:'4. Qualidade do Tolete (TCPL)',nomeCurto:'tolete',nomeAmostra:'amostra de tolete',focoRotulo:'o Comprimento do tolete',focoPreencha:'o comprimento do tolete',
+ tolete:{tela:'4',titulo:'4. Qualidade do Tolete (TCPL)',nomeCurto:'tolete',nomeAmostra:'amostra de tolete',focoRotulo:'o Comprimento do tolete',focoPreencha:'o comprimento do tolete',nota:'<strong>Gemas viáveis não é editável: é calculado automaticamente</strong> (número de gemas − danos por arranquio − danos por rachadura − danos por broca − gemas intumescidas, nunca abaixo de zero) e atualiza na hora conforme você edita os danos.',
   campos:[
    {chave:'comprimento',rotulo:'Comprimento do tolete',unidade:'cm',tipo:'number',padrao:'30 a 45 cm'},
    {chave:'numGemas',rotulo:'Número de gemas',unidade:'gemas',tipo:'number',padrao:'2 a 4 gemas'},
    {chave:'totalAvaliado',rotulo:'Total avaliado (denominador dos %)',unidade:'unidades',tipo:'number',padrao:'configurável pelo Administrador'},
-   {chave:'viaveis',rotulo:'Gemas viáveis',unidade:'quantidade',tipo:'number',padrao:'mín. 80%'},
    {chave:'danosArranquio',rotulo:'Danos por arranquio',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
    {chave:'danosRachadura',rotulo:'Danos por rachadura',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
    {chave:'danosBroca',rotulo:'Danos por broca',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
    {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
+   {chave:'viaveis',rotulo:'Gemas viáveis (calculado automaticamente)',unidade:'quantidade',tipo:'number',calculado:true,padrao:'número de gemas − arranquio − rachadura − broca − intumescidas • mín. 80%'},
    {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
   colunas:[
    {rotulo:'Comprimento (cm)',valor:function(a){return celulaValor(a.comprimento);}},
    {rotulo:'Nº gemas',valor:function(a){return celulaValor(a.numGemas);}},
-   {rotulo:'Viáveis',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).viaveisPct,80,null);}},
+   {rotulo:'Viáveis (calc.)',valor:function(a){var v=C.gemasViaveisTolete(a);
+     if(v===null) return '—';
+     var pctV=C.percentuaisTolete(a,estado.config).viaveisPct;
+     return esc(String(v).replace('.',','))+(pctV===null?'':' ('+celulaPct(pctV,80,null)+')');}},
    {rotulo:'Arranquio',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).arranquioPct,null,5);}},
    {rotulo:'Rachadura',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).rachaduraPct,null,5);}},
    {rotulo:'Broca',valor:function(a){return celulaPct(C.percentuaisTolete(a,estado.config).brocaPct,null,5);}},
@@ -498,7 +515,9 @@ function painelSequencialHTML(i,modulo){
   }).join(' → ');
   var nota=modulo==='tolete'
     ? ' O campo <strong>Total avaliado</strong> continua editável individualmente em cada amostra abaixo; '+
-      'o denominador dos percentuais segue a configuração do Administrador, sem presumir.'
+      'o denominador dos percentuais segue a configuração do Administrador, sem presumir. '+
+      '<strong>Gemas viáveis não é etapa editável: aparece calculado automaticamente</strong> '+
+      '(número de gemas − arranquio − rachadura − broca − intumescidas) conforme os danos são editados.'
     : '';
   var cabecalho='<div class="sequencial" id="'+modulo+'-sequencial"><h3>🔢 Coleta sequencial por indicador</h3>'+
    '<p class="ajuda">Primeiro edite as '+MAX_AMOSTRAS+' amostras do primeiro indicador; '+
@@ -507,8 +526,16 @@ function painelSequencialHTML(i,modulo){
    ' correspondente e salva automaticamente, sem apagar os outros indicadores já preenchidos. '+
    'Toque numa etapa para voltar e corrigir. A edição individual de cada amostra continua na tabela/formulário abaixo.'+nota+'</p>'+
    '<div class="etapas">'+botoesEtapa+'</div>';
+  var linhaViaveis='';
+  if(modulo==='tolete'){
+    var amostraViav=estado.concluida?null:C.amostraAtualColeta(i,modulo);
+    var vViav=amostraViav?C.gemasViaveisTolete(amostraViav):null;
+    linhaViaveis='<p class="contador" id="seq-viaveis">Gemas viáveis (calculado automaticamente)'+
+      (amostraViav?' — amostra '+esc(amostraViav.codigo||C.codigoAmostraModulo(modulo,estado.posicao)):'')+
+      ': <strong>'+(vViav===null?'—':esc(String(vViav).replace('.',',')))+'</strong></p>';
+  }
   if(estado.concluida){
-    return cabecalho+
+    return cabecalho+linhaViaveis+
      '<p class="contador" id="seq-contador">✅ Coleta sequencial concluída: '+esc(listaCurtosEtapas(modulo))+' percorridos.</p>'+
      '<p class="ajuda">'+contagem.map(function(c){return esc(c.curto)+': '+c.preenchidos+' de '+c.total+' preenchidos';}).join(' • ')+
      '. Para corrigir algum valor, toque na etapa acima ou edite a amostra individualmente abaixo.</p>'+
@@ -518,7 +545,7 @@ function painelSequencialHTML(i,modulo){
   var amostra=C.amostraAtualColeta(i,modulo);
   var codigo=(amostra&&amostra.codigo)||C.codigoAmostraModulo(modulo,estado.posicao);
   var valor=amostra?amostra[etapa.campo]:'';
-  return cabecalho+
+  return cabecalho+linhaViaveis+
    '<p class="contador" id="seq-contador">'+esc(etapa.curto)+': '+contagem[estado.etapa].preenchidos+' de '+MAX_AMOSTRAS+
    ' preenchidos • Amostra '+esc(codigo)+' de '+MAX_AMOSTRAS+'</p>'+
    '<div class="campo"><label for="seq-valor">'+esc(etapa.rotulo)+' — amostra '+esc(codigo)+
@@ -552,7 +579,7 @@ function renderModuloAmostras(el,i,modulo){
      ? '<h3 id="'+modulo+'-form-titulo">Preencher amostra '+esc(amostra.codigo||(ui.nomeCurto+' '+(atualPorModulo[modulo]+1)))+'</h3>'+
        '<fieldset '+(leitura?'disabled':'')+'><div class="grade">'+
        campoHTML(modulo+'-amostra',{chave:'codigo',rotulo:'Código da amostra'},amostra.codigo)+
-       ui.campos.map(function(c){return campoHTML(modulo,c,amostra[c.chave]);}).join('')+
+       ui.campos.map(function(c){return campoHTML(modulo,c,c.calculado?valorCalculadoHTML(amostra,modulo,c.chave):amostra[c.chave]);}).join('')+
        '</div></fieldset>'+
        '<div class="linha-botoes"><button type="button" class="acao salvar-amostra" id="salvar-'+modulo+'" '+(leitura?'disabled':'')+
        '>💾 Salvar amostra</button><span class="confirmacao-salva" id="'+modulo+'-salva-confirmacao" aria-live="polite"></span></div>'+
@@ -567,6 +594,21 @@ function renderModuloAmostras(el,i,modulo){
     var res=document.getElementById('resultado-'+modulo);
     if(res&&amostra) res.innerHTML=resultadoAmostraHTML(amostra,modulo);
     document.getElementById('resumo-'+modulo).innerHTML=resumoModuloHTML(i,modulo);
+    if(modulo==='tolete'){
+      // Gemas viaveis calculado atualiza na hora ao editar numero de
+      // gemas/danos (individual ou sequencial), sem recarregar a tela.
+      var campoViav=document.getElementById('tolete-viaveis');
+      if(campoViav&&amostra) campoViav.value=valorCalculadoHTML(amostra,'tolete','viaveis');
+      var linhaSeqViav=document.getElementById('seq-viaveis');
+      if(linhaSeqViav){
+        var estadoViav=C.estadoColeta(i,modulo);
+        var amostraViav2=estadoViav.concluida?null:C.amostraAtualColeta(i,modulo);
+        var vViav2=amostraViav2?C.gemasViaveisTolete(amostraViav2):null;
+        linhaSeqViav.innerHTML='Gemas viáveis (calculado automaticamente)'+
+          (amostraViav2?' — amostra '+esc(amostraViav2.codigo||C.codigoAmostraModulo(modulo,estadoViav.posicao)):'')+
+          ': <strong>'+(vViav2===null?'—':esc(String(vViav2).replace('.',',')))+'</strong>';
+      }
+    }
     var tit=document.getElementById(modulo+'-form-titulo');
     if(tit&&amostra) tit.textContent='Preencher amostra '+(amostra.codigo||(ui.nomeCurto+' '+(atualPorModulo[modulo]+1)));
     {
