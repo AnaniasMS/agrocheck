@@ -24,7 +24,7 @@ raiz do repositório e ativar o Pages na branch principal.
    variedade, cana-soca, tipo de plantio, idade (meses), colheita, porte (m),
    observações e GPS opcional. Setores/lotes/talhões/variedades são reutilizáveis.
 2. **Muda (TCPM)** — até **50 amostras de muda por inspeção** (lista própria:
-   adicionar, editar, duplicar, excluir, com aviso ao atingir o limite).
+   adicionar, editar, excluir (sem opção de duplicar, removida a pedido em 30/12/2026), com aviso ao atingir o limite).
    Código, altura (cm), diâmetro 16–32 mm, total de gemas,
    brocadas ≤10%, intumescidas ≤10% e observações. **Gemas viáveis não é
    campo editável** (removido a pedido e não voltou): como o formulário
