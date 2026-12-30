@@ -256,7 +256,7 @@ if(!estado.inspecoes) estado = estadoPadrao();
 estado.inspecoes.forEach(function(i){ C.migrarModulos(i); });
 var tela = 'inspecoes'; // inspecoes | 1..8
 var atualPorModulo = {muda:0,sulcacao:0,tolete:0,distribuicao:0};
-var filtros = {de:'',ate:'',setor:'',lote:'',talhao:'',variedade:''};
+var filtros = {de:'',ate:'',setorLote:'',talhao:'',variedade:''};
 
 function atual(){ return estado.inspecoes.find(function(i){return i.id===estado.atualId;}) || null; }
 function somenteLeitura(){ var i=atual(); return estado.perfil==='Consulta gerencial' || (i && i.status==='finalizada'); }
@@ -333,9 +333,17 @@ function ligarCampos(container,objeto,aoMudar){
   });
 }
 function listasCatalogo(){
+  var combos=Array.from(new Set(estado.inspecoes.map(function(i){return C.setorLoteTexto(i.identificacao||{});})
+    .concat(estado.catalogos.setores||[]).filter(Boolean))).sort();
   return Object.keys(estado.catalogos).map(function(k){
     return '<datalist id="lista-'+k+'">'+estado.catalogos[k].map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>';
-  }).join('');
+  }).join('')+'<datalist id="lista-setor-lote">'+combos.map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist>';
+}
+function campoSetorLoteHTML(id){
+  return '<div class="campo"><label for="ident-setor-lote">Setor/Lote</label>'+
+   '<input id="ident-setor-lote" data-setor-lote="1" type="text" list="lista-setor-lote" '+
+   'placeholder="Ex.: Floresta / Lote 12" value="'+esc(C.setorLoteTexto(id))+'">'+
+   '<div class="padrao">Nesta forma: Setor / Lote</div></div>';
 }
 function guardarCatalogo(catalogo,valor){
   valor=String(valor||'').trim(); if(!valor) return;
@@ -354,7 +362,7 @@ function renderInspecoes(el){
       var r=C.resumoInspecao(i,estado.config), id=i.identificacao||{};
       return '<div class="item-inspecao '+(i.id===estado.atualId?'atual':'')+'"><div><strong>'+esc(i.numero)+'</strong> '+
         '<span class="selo '+i.status+'">'+(i.status==='finalizada'?'FINALIZADA':'RASCUNHO')+'</span> '+seloClassificacao(r.classificacaoGeral)+
-        '<div class="ajuda" style="margin:4px 0 0">'+dataBR(id.data)+' • Setor '+esc(id.setor||'—')+' • Lote '+esc(id.lote||'—')+
+        '<div class="ajuda" style="margin:4px 0 0">'+dataBR(id.data)+' • Setor/Lote '+esc(C.setorLoteTexto(id)||'—')+
         ' • Talhão '+esc(id.talhao||'—')+' • '+esc(id.variedade||'variedade não informada')+' • amostras: muda '+((i.mudaAmostras||[]).length)+
         ', sulcação '+((i.sulcacaoAmostras||[]).length)+', tolete '+((i.toleteAmostras||[]).length)+
         ', distribuição '+((i.distribuicaoAmostras||[]).length)+' • '+(i.fotos||[]).length+' foto(s)</div></div>'+
@@ -419,8 +427,6 @@ function importarJSON(ev){
 var CAMPOS_IDENT=[
  {chave:'data',rotulo:'Data',tipo:'date'},
  {chave:'unidade',rotulo:'Unidade'},
- {chave:'setor',rotulo:'Setor',lista:'setores'},
- {chave:'lote',rotulo:'Lote',lista:'lotes'},
  {chave:'talhao',rotulo:'Talhão',lista:'talhoes'},
  {chave:'nomenclatura',rotulo:'Nomenclatura'},
  {chave:'distanciaKm',rotulo:'Distância',unidade:'km',tipo:'number'},
@@ -446,17 +452,27 @@ function textoSalvoHTML(modulo){
 function renderIdentificacao(el,i){
   var id=i.identificacao;
   el.innerHTML='<div class="cartao"><h2>1. Identificação da Inspeção — '+esc(i.numero)+'</h2>'+cabecalhoInspecao(i)+
-   '<p class="ajuda">Dia da semana: <strong id="dia-semana">'+esc(diaSemana(id.data))+'</strong>. Setores, lotes, talhões e variedades digitados ficam guardados para reutilizar.</p>'+textoSalvoHTML('identificacao')+
+   '<p class="ajuda">Dia da semana: <strong id="dia-semana">'+esc(diaSemana(id.data))+'</strong>. Setor/Lote, talhões e variedades digitados ficam guardados para reutilizar.</p>'+textoSalvoHTML('identificacao')+
    '<fieldset '+(somenteLeitura()?'disabled':'')+'><div class="grade">'+
-   CAMPOS_IDENT.map(function(c){return campoHTML('ident',c,id[c.chave]);}).join('')+'</div>'+
+   CAMPOS_IDENT.map(function(c,idx){return campoHTML('ident',c,id[c.chave])+(idx===1?campoSetorLoteHTML(id):'');}).join('')+'</div>'+
    '<div class="linha-botoes"><button class="secundario" id="gps">📍 Registrar GPS</button><span id="gps-valor">'+esc(id.gps||'GPS não registrado')+'</span></div>'+
    '</fieldset>'+listasCatalogo()+'</div>';
   ligarCampos(el,id,function(campo){
     if(campo.dataset.campo==='data') document.getElementById('dia-semana').textContent=diaSemana(id.data);
-    guardarCatalogo('setores',id.setor); guardarCatalogo('lotes',id.lote);
     guardarCatalogo('talhoes',id.talhao); guardarCatalogo('variedades',id.variedade);
     salvarImediato(i);
   });
+  var campoSL=el.querySelector('[data-setor-lote]');
+  if(campoSL){
+    var aplicarSetorLote=function(){
+      var p=C.parseSetorLote(campoSL.value);
+      id.setor=p.setor; id.lote=p.lote;
+      guardarCatalogo('setores',id.setor); guardarCatalogo('lotes',id.lote);
+      salvarImediato(i);
+    };
+    campoSL.addEventListener('input',aplicarSetorLote);
+    campoSL.addEventListener('change',aplicarSetorLote);
+  }
   var b=document.getElementById('gps');
   if(b) b.onclick=function(){ pegarGPS(function(txt){ id.gps=txt; document.getElementById('gps-valor').textContent=txt; salvarImediato(i); }); };
 }
@@ -1067,8 +1083,7 @@ function filtradas(){
     var id=i.identificacao||{};
     if(filtros.de && String(id.data)<filtros.de) return false;
     if(filtros.ate && String(id.data)>filtros.ate) return false;
-    if(filtros.setor && id.setor!==filtros.setor) return false;
-    if(filtros.lote && id.lote!==filtros.lote) return false;
+    if(filtros.setorLote && C.setorLoteTexto(id)!==filtros.setorLote) return false;
     if(filtros.talhao && id.talhao!==filtros.talhao) return false;
     if(filtros.variedade && id.variedade!==filtros.variedade) return false;
     return true;
@@ -1081,7 +1096,7 @@ function mediaConformidade(lista){
 }
 function agrupar(lista,campo){
   var grupos={};
-  lista.forEach(function(i){ var k=(i.identificacao||{})[campo]||'(não informado)'; (grupos[k]=grupos[k]||[]).push(i); });
+  lista.forEach(function(i){ var k=(typeof campo==='function'?campo(i):(i.identificacao||{})[campo])||'(não informado)'; (grupos[k]=grupos[k]||[]).push(i); });
   return Object.keys(grupos).sort().map(function(k){ return {rotulo:k,conf:mediaConformidade(grupos[k])}; });
 }
 function renderDashboard(el,i){
@@ -1095,13 +1110,16 @@ function renderDashboard(el,i){
     var vals=Array.from(new Set(estado.inspecoes.map(function(x){return (x.identificacao||{})[campo];}).filter(Boolean))).sort();
     return '<option value="">Todos</option>'+vals.map(function(v){return '<option '+(v===atualValor?'selected':'')+'>'+esc(v)+'</option>';}).join('');
   }
+  function opcoesFiltroSetorLote(){
+    var vals=Array.from(new Set(estado.inspecoes.map(function(x){return C.setorLoteTexto(x.identificacao||{});}).filter(Boolean))).sort();
+    return '<option value="">Todos</option>'+vals.map(function(v){return '<option '+(v===filtros.setorLote?'selected':'')+'>'+esc(v)+'</option>';}).join('');
+  }
   el.innerHTML=
    '<div class="cartao"><h2>8. Dashboard</h2>'+cabecalhoInspecao(i)+
    '<div class="grade">'+
    '<div class="campo"><label>Data inicial</label><input type="date" id="f-de" value="'+filtros.de+'"></div>'+
    '<div class="campo"><label>Data final</label><input type="date" id="f-ate" value="'+filtros.ate+'"></div>'+
-   '<div class="campo"><label>Setor</label><select id="f-setor">'+opcoesFiltro('setor',filtros.setor)+'</select></div>'+
-   '<div class="campo"><label>Lote</label><select id="f-lote">'+opcoesFiltro('lote',filtros.lote)+'</select></div>'+
+   '<div class="campo"><label>Setor/Lote</label><select id="f-setorLote">'+opcoesFiltroSetorLote()+'</select></div>'+
    '<div class="campo"><label>Talhão</label><select id="f-talhao">'+opcoesFiltro('talhao',filtros.talhao)+'</select></div>'+
    '<div class="campo"><label>Variedade</label><select id="f-variedade">'+opcoesFiltro('variedade',filtros.variedade)+'</select></div></div>'+
    '<div class="kpis" style="margin-top:14px">'+
@@ -1120,8 +1138,8 @@ function renderDashboard(el,i){
 
    '<div class="cartao"><h2>Comparativo entre talhões</h2>'+
    (agrupar(lista,'talhao').map(function(g){return barraHTML('Talhão '+g.rotulo,g.conf);}).join('')||'<p class="ajuda">Sem inspeções no filtro.</p>')+
-   '<h2 style="margin-top:16px">Comparativo entre setores</h2>'+
-   (agrupar(lista,'setor').map(function(g){return barraHTML('Setor '+g.rotulo,g.conf);}).join('')||'<p class="ajuda">Sem inspeções no filtro.</p>')+
+   '<h2 style="margin-top:16px">Comparativo entre Setor/Lote</h2>'+
+   (agrupar(lista,function(x){return C.setorLoteTexto(x.identificacao||{});}).map(function(g){return barraHTML('Setor/Lote '+g.rotulo,g.conf);}).join('')||'<p class="ajuda">Sem inspeções no filtro.</p>')+
    '<h2 style="margin-top:16px">Evolução das avaliações</h2><canvas id="grafico-evolucao" width="900" height="260" style="width:100%;height:auto"></canvas></div>'+
 
    '<div class="cartao"><h2>Relatório e finalização</h2>'+textoSalvoHTML('dashboard')+
@@ -1136,7 +1154,7 @@ function renderDashboard(el,i){
    '<h3>Histórico</h3><ul>'+(i.historico||[]).map(function(h){
       return '<li>'+new Date(h.quando).toLocaleString('pt-BR')+' — '+esc(h.acao)+'</li>';}).join('')+'</ul></div>';
 
-  ['de','ate','setor','lote','talhao','variedade'].forEach(function(k){
+  ['de','ate','setorLote','talhao','variedade'].forEach(function(k){
     document.getElementById('f-'+k).onchange=function(e){ filtros[k]=e.target.value; render(); };
   });
   desenharEvolucao(lista);
@@ -1191,7 +1209,7 @@ function desenharEvolucao(lista){
 }
 function compartilharResumo(i,r){
   var id=i.identificacao||{};
-  var texto='AGROCHECK '+i.numero+' — '+dataBR(id.data)+' — Setor '+(id.setor||'—')+', Lote '+(id.lote||'—')+', Talhão '+(id.talhao||'—')+
+  var texto='AGROCHECK '+i.numero+' — '+dataBR(id.data)+' — Setor/Lote '+(C.setorLoteTexto(id)||'—')+', Talhão '+(id.talhao||'—')+
     '\nConformidade geral: '+(r.conformidadeGeral===null?'sem dados':fmt(r.conformidadeGeral,1)+'% ('+(r.classificacaoGeral?r.classificacaoGeral.rotulo:'')+')')+
     '\nAmostras (de '+MAX_AMOSTRAS+' por módulo): muda '+r.totalMudaAmostras+', sulcação '+r.totalSulcacaoAmostras+
     ', tolete '+r.totalToleteAmostras+', distribuição '+r.totalDistribuicaoAmostras+
@@ -1260,7 +1278,7 @@ function montarRelatorio(i){
 
   /* Página 1: classificação geral, pontos, local, resultados e gráficos */
   var detalhesMuda=[
-    '- Local: <strong>'+val([id.setor,id.lote].filter(Boolean).join(' / '))+'</strong>',
+    '- Local: <strong>'+val(C.setorLoteTexto(id))+'</strong>',
     '- Cana Soca: <strong>'+val(id.canaSoca)+'</strong> &nbsp;&nbsp; - Variedade: <strong>'+val(id.variedade)+'</strong>',
     '- Idade (m): <strong>'+val(id.idadeMeses)+'</strong> &nbsp;&nbsp; - Colheita no Talhão: <strong>'+val(id.colheitaTalhao)+'</strong>',
     '- Distância (km): <strong>'+val(id.distanciaKm)+'</strong> &nbsp;&nbsp; - Porte da Cana (m): <strong>'+val(id.porteM)+'</strong>'];

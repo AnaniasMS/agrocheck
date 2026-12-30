@@ -32,6 +32,35 @@
     return { rotulo: 'RUIM', classe: 'ruim' };
   }
 
+  // Setor/Lote (pedido 30/12/2026: "Mostre desta forma Setor/Lote"):
+  // exibicao/edicao combinadas em um campo so ("Floresta / Lote 12"),
+  // mas o armazenamento continua separado (identificacao.setor e
+  // identificacao.lote), para dados antigos aparecerem e nada ser apagado.
+  function setorLoteTexto(id) {
+    var setor = String((id && id.setor) || '').trim();
+    var lote = String((id && id.lote) || '').trim();
+    var loteTxt = lote ? (/^lote\b/i.test(lote) ? lote : 'Lote ' + lote) : '';
+    if (setor && loteTxt) return setor + ' / ' + loteTxt;
+    if (setor) return setor;
+    if (loteTxt) return '\u2014 / ' + loteTxt;
+    return '';
+  }
+  function parseSetorLote(texto) {
+    var t = String(texto || '').trim();
+    if (!t) return { setor: '', lote: '' };
+    var i = t.indexOf('/');
+    if (i >= 0) {
+      var setor = t.slice(0, i).trim();
+      var lote = t.slice(i + 1).trim().replace(/^lote\s+/i, '').trim();
+      if (setor === '\u2014' || setor === '-') setor = '';
+      if (lote === '\u2014' || lote === '-') lote = '';
+      return { setor: setor, lote: lote };
+    }
+    var m = t.match(/^lote\s+(.+)$/i);
+    if (m) return { setor: '', lote: m[1].trim() };
+    return { setor: t, lote: '' };
+  }
+
   // Denominador dos percentuais do tolete: configuravel pelo administrador.
   // 'totalAvaliado' = campo explicito de cada amostra; 'numGemas' = gemas
   // do tolete. Correcao 2026-12-29 (relato: danos editados nao apareciam):
@@ -782,6 +811,7 @@
   }
 
   return { num: num, pct: pct, statusValor: statusValor, classificar: classificar,
+    setorLoteTexto: setorLoteTexto, parseSetorLote: parseSetorLote,
     denominadorTolete: denominadorTolete, MODULOS: MODULOS, INDICADORES: INDICADORES,
     MAX_AMOSTRAS_MUDA: MAX_AMOSTRAS_MUDA, CAMPOS_MUDA: CAMPOS_MUDA,
     amostraMudaVazia: amostraMudaVazia, temDadosMuda: temDadosMuda,

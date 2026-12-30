@@ -23,7 +23,7 @@ raiz do repositório e ativar o Pages na branch principal.
 ## O que funciona
 
 1. **Identificação** — número automático (AG-AAAA-0001), data e dia da semana,
-   unidade, setor, lote, talhão, nomenclatura, distância (km), áreas (ha),
+   unidade, Setor/Lote (um campo só, nesta forma — ex.: “Floresta / Lote 12”; por dentro, setor e lote seguem guardados separados, sem apagar dados antigos), talhão, nomenclatura, distância (km), áreas (ha),
    variedade, cana-soca, tipo de plantio, idade (meses), colheita, porte (m)
    e GPS opcional (sem campo de observações — excluído a pedido em
    30/12/2026 de todas as telas e do relatório; valores antigos já
@@ -142,8 +142,8 @@ raiz do repositório e ativar o Pages na branch principal.
    (de qualquer um dos módulos 2 a 5), talhão, data e GPS opcional.
    Entram no relatório.
 8. **Dashboard e Relatórios** — totais, talhões, área, conformidade média,
-   não conformidades, gráficos por módulo/talhão/setor, evolução, filtros por
-   data/setor/lote/talhão/variedade e **relatório imprimível no modelo
+   não conformidades, gráficos por módulo/talhão/Setor/Lote, evolução, filtros por
+   data/Setor/Lote/talhão/variedade e **relatório imprimível no modelo
    oficial FSG-AUDI-0004 / R-00** (Usina Alto Alegre S/A-Açúcar e Álcool,
    Unidade Floresta, Auditoria Operacional-AUDI): página 1 (A4 retrato) com
    cabeçalho, **CLASSIFICAÇÃO GERAL** com legenda (Ótimo 90–100 / Bom 70–90 /
