@@ -3,7 +3,10 @@
 Usina Alto Alegre S/A — Unidade Floresta — Auditoria Operacional (AUDI).
 
 Aplicativo web instalável (PWA), responsivo para computador, tablet e celular
-Android, com coleta em campo **offline**. Pronto para publicar no GitHub Pages:
+Android (celular pequeno/grande, tablet e PC: formulários em 1 coluna no
+celular e mais colunas no PC, tabelas de amostras com rolagem horizontal
+contida sem estourar a tela, abas roláveis, cabeçalho com a logo AgroSM sem
+apertar e botões com toque fácil), com coleta em campo **offline**. Pronto para publicar no GitHub Pages:
 basta enviar todos os arquivos desta pasta (exceto `testes/`, opcional) para a
 raiz do repositório e ativar o Pages na branch principal.
 
@@ -21,12 +24,14 @@ raiz do repositório e ativar o Pages na branch principal.
 
 1. **Identificação** — número automático (AG-AAAA-0001), data e dia da semana,
    unidade, setor, lote, talhão, nomenclatura, distância (km), áreas (ha),
-   variedade, cana-soca, tipo de plantio, idade (meses), colheita, porte (m),
-   observações e GPS opcional. Setores/lotes/talhões/variedades são reutilizáveis.
+   variedade, cana-soca, tipo de plantio, idade (meses), colheita, porte (m)
+   e GPS opcional (sem campo de observações — excluído a pedido em
+   30/12/2026 de todas as telas e do relatório; valores antigos já
+   guardados não são apagados, só não são mais exibidos/editados). Setores/lotes/talhões/variedades são reutilizáveis.
 2. **Muda (TCPM)** — até **50 amostras de muda por inspeção** (lista própria:
    adicionar, editar, excluir (sem opção de duplicar, removida a pedido em 30/12/2026), com aviso ao atingir o limite).
    Código, altura (cm), diâmetro 16–32 mm, total de gemas,
-   brocadas ≤10%, intumescidas ≤10% e observações. **Gemas viáveis não é
+   brocadas ≤10% e intumescidas ≤10%. **Gemas viáveis não é
    campo editável** (removido a pedido e não voltou): como o formulário
    oficial FSG-AUDI-0004 traz o item (≥80%), ele é **calculado
    automaticamente** = total de gemas − brocadas − intumescidas (nunca
@@ -50,7 +55,7 @@ raiz do repositório e ativar o Pages na branch principal.
    edição individual pela tabela/formulário continua.
 3. **Sulcação e Cobrição (TCPL)** — mesmo critério: até **50 amostras**
    próprias por inspeção. Profundidade 15–25 cm, cobrição 5–12 cm,
-   paralelismo 1,50–1,70 m e observações (sem campo de projeto de
+   paralelismo 1,50–1,70 m (sem campo de projeto de
    sulcação — removido a pedido; valores antigos já guardados não são
    apagados, mas não são exibidos nem usados). Sulcação, cobrição e
    paralelismo são editáveis individualmente em cada amostra.
@@ -146,7 +151,7 @@ raiz do repositório e ativar o Pages na branch principal.
    Pontos de atenção, quadro do **LOCAL** (nomenclatura, dist. (km), área
    plantada (ha), % área carreador, área útil (ha), talhões avaliados,
    representa %, local, cana soca, variedade, idade (m), colheita no talhão,
-   distância (km), porte da cana (m), observação — campo sem correspondente
+   distância (km), porte da cana (m) — campo sem correspondente
    no app fica com traço, sem inventar), **RESULTADOS** por módulo (itens de
    inspeção, parâmetros da qualidade/padrão em azul, % fora padrão,
    % padrão, status (nessa ordem, como o modelo)

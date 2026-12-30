@@ -10,71 +10,109 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--verde-escuro:#0b3d1e;--verde:#2e7d1e;--verde-cana:#7ab648;--dourado:#c99700;--dourado-claro:#e8c766;--verde-claro:#cde6b8;--fundo:#f4f6ef;--cartao:#fff;--texto:#14210f;--cinza:#5f6b57;--borda:#cfd8c3;--amarelo:#eab308;--vermelho:#dc2626}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
+*{box-sizing:border-box}html,body{overflow-x:clip;max-width:100%}img{max-width:100%}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto)}
 header{background:linear-gradient(135deg,var(--verde-escuro),#1d5c26 60%,#2e7d1e);color:#fff;padding:14px 16px;border-bottom:4px solid var(--dourado);display:flex;gap:16px;align-items:center}
 header .logo-agrosm{width:104px;height:auto;background:#fff;border-radius:14px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:0 0 auto}
-header .slogan{color:var(--dourado-claro);font-size:.85rem;font-style:italic;margin-top:4px}
+header>div{min-width:0}header .slogan{color:var(--dourado-claro);font-size:.85rem;font-style:italic;margin-top:4px}
 @media(max-width:560px){header{gap:12px;padding:12px}header .logo-agrosm{width:76px}header h1{font-size:1.25rem}}
 header h1{margin:0;font-size:1.5rem;letter-spacing:.5px}header .sub{opacity:.92;font-size:.95rem}
 header .empresa{margin-top:8px;font-size:.8rem;line-height:1.35;opacity:.95;text-transform:uppercase}
 .barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#eef5e2;border-bottom:1px solid var(--borda)}
-.barra select,.barra input{padding:8px;border:1px solid var(--borda);border-radius:8px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:5}
-nav button{white-space:nowrap;padding:9px 12px;border:1px solid var(--borda);background:#fff;border-radius:999px;cursor:pointer;font-size:.9rem}
+.barra label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}.barra select,.barra input{padding:10px;border:1px solid var(--borda);border-radius:8px;max-width:100%;min-height:44px;font-size:1rem}
+nav{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:10px 16px;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;flex:0 0 auto;min-height:44px;padding:10px 14px;border:1px solid var(--borda);background:#fff;border-radius:999px;cursor:pointer;font-size:.9rem}
 nav button.ativo{background:var(--verde-escuro);color:#fff;border-color:var(--dourado);box-shadow:inset 0 -3px 0 var(--dourado)}
-main{max-width:1100px;margin:0 auto;padding:16px}
-.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:16px}
+main{width:100%;max-width:1100px;margin:0 auto;padding:16px}
+.cartao{min-width:0;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:16px}
 .cartao h2{margin:0 0 6px;color:var(--verde-escuro);font-size:1.15rem;border-bottom:2px solid var(--dourado-claro);padding-bottom:6px}
 .ajuda{color:var(--cinza);font-size:.9rem;margin:0 0 12px}
-.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
 .campo label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
-.campo input,.campo select,.campo textarea{width:100%;padding:10px;border:1px solid var(--borda);border-radius:9px;font-size:1rem;background:#fff}
+.campo{min-width:0}.campo input,.campo select,.campo textarea{width:100%;min-height:48px;padding:11px;border:1px solid var(--borda);border-radius:9px;font-size:1rem;background:#fff}
 .campo .unidade{color:var(--cinza);font-weight:400}
 .padrao{font-size:.78rem;color:var(--cinza);margin-top:3px}
-button.acao{background:linear-gradient(180deg,#d9a91f,var(--dourado));color:#231a00;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600}
+button.acao{background:linear-gradient(180deg,#d9a91f,var(--dourado));color:#231a00;border:0;min-height:48px;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600}
 button.salvar-amostra{padding:15px 26px;font-size:1.08rem;border-radius:12px;box-shadow:0 2px 8px rgba(160,120,0,.45)}
 .confirmacao-salva{font-weight:700;color:var(--verde-escuro);align-self:center}
 .sequencial{border:2px solid var(--dourado);background:#f6f9ec;border-radius:12px;padding:14px;margin:12px 0}
 .sequencial h3{margin:0 0 6px;color:var(--verde-escuro)}
 .sequencial .etapas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.sequencial .etapas button{padding:10px 14px;border-radius:999px;border:1px solid var(--verde-escuro);background:#fff;color:var(--verde-escuro);cursor:pointer;font-size:.95rem;font-weight:600}
+.sequencial .etapas button{min-height:48px;padding:11px 15px;border-radius:999px;border:1px solid var(--verde-escuro);background:#fff;color:var(--verde-escuro);cursor:pointer;font-size:.95rem;font-weight:600}
 .sequencial .etapas button.ativo{background:var(--verde-escuro);color:#fff}
 .sequencial .contador{font-size:1.05rem;font-weight:700;color:var(--verde-escuro)}
 .sequencial input{width:100%;max-width:320px;padding:14px;border:2px solid var(--verde-escuro);border-radius:12px;font-size:1.5rem;font-weight:700}
-button.secundario{background:#fff;color:var(--verde-escuro);border:1px solid var(--verde-escuro);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.95rem}
-button.perigo{background:#fff;color:var(--vermelho);border:1px solid var(--vermelho);padding:8px 12px;border-radius:9px;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
+button.secundario{background:#fff;color:var(--verde-escuro);border:1px solid var(--verde-escuro);min-height:48px;padding:11px 16px;border-radius:10px;cursor:pointer;font-size:.95rem}
+button.perigo{background:#fff;color:var(--vermelho);border:1px solid var(--vermelho);min-height:44px;padding:10px 14px;white-space:nowrap;border-radius:9px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}label.acao,label.secundario{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600;text-align:center}label.acao{background:linear-gradient(180deg,#d9a91f,var(--dourado));color:#231a00}label.secundario{background:#fff;color:var(--verde-escuro);border:1px solid var(--verde-escuro)}
 .linha-botoes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
-th,td{border:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top}
+th,td{border:1px solid var(--borda);padding:7px;text-align:left;vertical-align:top;overflow-wrap:break-word}td button{white-space:nowrap}
 th{background:#e6f0d4}
-.rolagem{overflow-x:auto}
+.rolagem{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.rolagem table{min-width:540px}
 .selo{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:.8rem;color:#fff}
 .selo.otimo{background:var(--verde)}.selo.bom{background:#65a30d}.selo.regular{background:var(--amarelo);color:#422006}.selo.ruim{background:var(--vermelho)}.selo.sem{background:#9ca3af}
 .selo.rascunho{background:#f59e0b}.selo.finalizada{background:var(--verde-escuro)}
 .st-dentro{color:var(--verde);font-weight:700}.st-abaixo,.st-acima{color:var(--vermelho);font-weight:700}
 .aviso{background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
 .erro{background:#fee2e2;border-color:#fca5a5}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
 .kpi{background:#eef5e2;border-top:3px solid var(--dourado);border-radius:12px;padding:14px;text-align:center}
 .kpi .valor{font-size:1.6rem;font-weight:800;color:var(--verde-escuro)}
 .kpi .rotulo{font-size:.82rem;color:var(--cinza)}
-.barra-grafico{display:grid;grid-template-columns:minmax(120px,220px) 1fr 64px;gap:8px;align-items:center;margin:7px 0;font-size:.88rem}
+.barra-grafico{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 60px;gap:8px;align-items:center;margin:7px 0;font-size:.88rem}
 .trilho{background:#e5e7eb;border-radius:999px;height:18px;overflow:hidden}
 .preenchimento{height:100%;background:var(--verde);border-radius:999px}
 .preenchimento.bom{background:#84cc16}.preenchimento.regular{background:var(--amarelo)}.preenchimento.ruim{background:var(--vermelho)}
-.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
 .foto{border:1px solid var(--borda);border-radius:12px;overflow:hidden}
 .foto img{width:100%;height:180px;object-fit:cover;display:block}
 .foto .corpo{padding:10px;display:grid;gap:8px}
-.foto input,.foto select{width:100%;padding:8px;border:1px solid var(--borda);border-radius:8px}
+.foto input,.foto select{width:100%;min-height:44px;padding:10px;font-size:1rem;border:1px solid var(--borda);border-radius:8px}
 .lista-inspecao{display:grid;gap:10px}
-.item-inspecao{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--borda);border-radius:12px;padding:12px}
+.item-inspecao>*{min-width:0}.item-inspecao{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--borda);border-radius:12px;padding:12px}
 .item-inspecao.atual{border-color:var(--dourado);background:#f6f9ec}
 fieldset{border:0;padding:0;margin:0}
 .oculto{display:none!important}
 #relatorio{display:none}
 footer{padding:18px 16px;color:var(--cinza);font-size:.85rem;text-align:center}
+
+/* Responsivo: celular pequeno/grande, tablet e PC.
+   Celular: 1 coluna nos formularios, botoes grandes e tabelas com
+   rolagem horizontal contida (.rolagem), sem estourar a tela. */
+@media(max-width:768px){
+  main{padding:12px}.cartao{padding:14px}
+  .grade{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:10px}
+  .sequencial input{max-width:100%}
+}
+@media(max-width:560px){
+  .barra{padding:10px 12px}nav{padding:8px 12px}
+  main{padding:10px}.cartao{padding:12px;border-radius:12px}
+  .grade{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{padding:10px 6px}.kpi .valor{font-size:1.3rem}
+  .fotos{grid-template-columns:1fr}
+  .sequencial{padding:12px}.sequencial input{font-size:1.35rem}
+  .sequencial .etapas button{flex:1 1 140px}
+  .linha-botoes>button,.linha-botoes>label{flex:1 1 auto;justify-content:center}
+  button.salvar-amostra{width:100%}
+  .barra-grafico{grid-template-columns:minmax(0,1fr) 54px}
+  .barra-grafico .trilho{grid-column:1/-1;grid-row:2}
+  .item-inspecao{flex-direction:column;align-items:stretch}
+  .item-inspecao .linha-botoes{margin:0}
+}
+@media(max-width:380px){
+  header{gap:10px;padding:10px}header .logo-agrosm{width:60px}
+  header h1{font-size:1.05rem}header .sub{font-size:.82rem}
+  header .slogan{font-size:.75rem}header .empresa{font-size:.68rem}
+  nav button{padding:9px 11px;font-size:.85rem}
+  .kpi .valor{font-size:1.15rem}
+  .sequencial .etapas button{flex-basis:118px;font-size:.9rem}
+}
+@media(min-width:1024px){
+  header .logo-agrosm{width:112px}
+  .grade{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+}
 @media print{
   body{background:#fff}header,.barra,nav,main,footer{display:none!important}
   #relatorio{display:block;color:#000;font-size:9.5pt;font-family:Arial,Helvetica,sans-serif;
@@ -393,8 +431,7 @@ var CAMPOS_IDENT=[
  {chave:'tipoPlantio',rotulo:'Tipo de plantio',tipo:'select',opcoes:['Mecanizado','Manual','Semi-mecanizado']},
  {chave:'idadeMeses',rotulo:'Idade da cana',unidade:'meses',tipo:'number'},
  {chave:'colheitaTalhao',rotulo:'Colheita no talhão',tipo:'select',opcoes:['Mecanizada','Manual','Não se aplica']},
- {chave:'porteM',rotulo:'Porte da cana',unidade:'m',tipo:'number'},
- {chave:'observacoes',rotulo:'Observações gerais',tipo:'textarea'}
+ {chave:'porteM',rotulo:'Porte da cana',unidade:'m',tipo:'number'}
 ];
 function cabecalhoInspecao(i){
   return '<div class="aviso'+(i.status==='finalizada'?'':' oculto')+'">🔒 Inspeção <strong>finalizada</strong> em '+
@@ -469,8 +506,7 @@ var MODULOS_UI={
    {chave:'diametro',rotulo:'Diâmetro dos colmos',unidade:'mm',tipo:'number',padrao:'16 a 32 mm'},
    {chave:'totalGemas',rotulo:'Total de gemas avaliadas',unidade:'gemas',tipo:'number'},
    {chave:'brocadas',rotulo:'Gemas brocadas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
-   {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'},
-   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
+   {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'gemas',tipo:'number',padrao:'máx. 10% do total'}],
   colunas:[
    {rotulo:'Altura (cm)',valor:function(a){return celulaValor(a.altura);}},
    {rotulo:'Diâmetro (mm)',valor:function(a){return celulaValor(a.diametro);}},
@@ -479,19 +515,16 @@ var MODULOS_UI={
      if(pm.viaveis===null) return '—';
      return pm.viaveis+' ('+celulaPct(pm.viaveisPct,80,null)+')';}},
    {rotulo:'Brocadas',valor:function(a){return celulaPct(C.percentuaisMuda(a).brocadasPct,null,10);}},
-   {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisMuda(a).intumescidasPct,null,10);}},
-   {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
+   {rotulo:'Intumescidas',valor:function(a){return celulaPct(C.percentuaisMuda(a).intumescidasPct,null,10);}}]},
  sulcacao:{tela:'3',titulo:'3. Qualidade da Sulcação e Cobrição (TCPL)',nomeCurto:'sulcação',nomeAmostra:'amostra de sulcação',focoRotulo:'a Profundidade da sulcação',focoPreencha:'a profundidade da sulcação',nota:'Sulcação, cobrição e paralelismo são editáveis individualmente em cada amostra: alterar um não altera os outros.',
   campos:[
    {chave:'profundidade',rotulo:'Profundidade da sulcação',unidade:'cm',tipo:'number',padrao:'15 a 25 cm'},
    {chave:'cobricao',rotulo:'Cobrição (camada de solo sobre a cana)',unidade:'cm',tipo:'number',padrao:'5 a 12 cm'},
-   {chave:'paralelismo',rotulo:'Paralelismo',unidade:'m',tipo:'number',padrao:'1,50 a 1,70 m'},
-   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
+   {chave:'paralelismo',rotulo:'Paralelismo',unidade:'m',tipo:'number',padrao:'1,50 a 1,70 m'}],
   colunas:[
    {rotulo:'Profundidade (cm)',valor:function(a){return celulaValor(a.profundidade);}},
    {rotulo:'Cobrição (cm)',valor:function(a){return celulaValor(a.cobricao);}},
-   {rotulo:'Paralelismo (m)',valor:function(a){return celulaValor(a.paralelismo);}},
-   {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
+   {rotulo:'Paralelismo (m)',valor:function(a){return celulaValor(a.paralelismo);}}]},
  tolete:{tela:'4',titulo:'4. Qualidade do Tolete (TCPL)',nomeCurto:'tolete',nomeAmostra:'amostra de tolete',focoRotulo:'o Comprimento do tolete',focoPreencha:'o comprimento do tolete',nota:'<strong>Gemas viáveis não é editável: é calculado automaticamente</strong> (número de gemas − danos por arranquio − danos por rachadura − danos por broca − gemas intumescidas, nunca abaixo de zero) e atualiza na hora conforme você edita os danos.',
   campos:[
    {chave:'comprimento',rotulo:'Comprimento do tolete',unidade:'cm',tipo:'number',padrao:'30 a 45 cm'},
@@ -501,8 +534,7 @@ var MODULOS_UI={
    {chave:'danosRachadura',rotulo:'Danos por rachadura',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
    {chave:'danosBroca',rotulo:'Danos por broca',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
    {chave:'intumescidas',rotulo:'Gemas intumescidas',unidade:'quantidade',tipo:'number',padrao:'máx. 5%'},
-   {chave:'viaveis',rotulo:'Gemas viáveis (calculado automaticamente)',unidade:'quantidade',tipo:'number',calculado:true,padrao:'número de gemas − arranquio − rachadura − broca − intumescidas • mín. 80%'},
-   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
+   {chave:'viaveis',rotulo:'Gemas viáveis (calculado automaticamente)',unidade:'quantidade',tipo:'number',calculado:true,padrao:'número de gemas − arranquio − rachadura − broca − intumescidas • mín. 80%'}],
   colunas:[
    {rotulo:'Comprimento (cm)',valor:function(a){return celulaValor(a.comprimento);}},
    {rotulo:'Nº gemas',valor:function(a){return celulaValor(a.numGemas);}},
@@ -513,16 +545,14 @@ var MODULOS_UI={
    {rotulo:'Arranquio',valor:function(a){return celulaDanoTolete(a,'danosArranquio',C.percentuaisTolete(a,estado.config).arranquioPct);}},
    {rotulo:'Rachadura',valor:function(a){return celulaDanoTolete(a,'danosRachadura',C.percentuaisTolete(a,estado.config).rachaduraPct);}},
    {rotulo:'Broca',valor:function(a){return celulaDanoTolete(a,'danosBroca',C.percentuaisTolete(a,estado.config).brocaPct);}},
-   {rotulo:'Intumescidas',valor:function(a){return celulaDanoTolete(a,'intumescidas',C.percentuaisTolete(a,estado.config).intumescidasPct);}},
-   {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]},
+   {rotulo:'Intumescidas',valor:function(a){return celulaDanoTolete(a,'intumescidas',C.percentuaisTolete(a,estado.config).intumescidasPct);}}]},
  distribuicao:{tela:'5',titulo:'5. Distribuição do Tolete (TCPL)',nomeCurto:'distribuição',nomeAmostra:'amostra de distribuição',focoRotulo:'as Gemas viáveis por metro linear',focoPreencha:'as gemas viáveis por metro linear',nota:'<strong>Total de gemas por metro e Cana plantada (t/ha) não são editáveis: são calculados automaticamente</strong> — total = gemas viáveis + gemas inviáveis; cana (t/ha) = Peso (kg/m/L) × 8.000 ÷ 1.000 (ex.: peso 2,0 → 16,0 t/ha) — e atualizam na hora conforme você edita viáveis, inviáveis e peso.',
   campos:[
    {chave:'viaveisMetro',rotulo:'Gemas viáveis por metro linear',unidade:'gemas/m',tipo:'number',padrao:'10 a 30 gemas/m'},
    {chave:'inviaveisMetro',rotulo:'Gemas inviáveis por metro',unidade:'gemas/m',tipo:'number'},
    {chave:'totalGemasMetro',rotulo:'Total de gemas por metro (calculado automaticamente)',unidade:'gemas/m',tipo:'number',calculado:true,padrao:'gemas viáveis + gemas inviáveis'},
    {chave:'pesoKgMetro',rotulo:'Peso da cana por metro linear',unidade:'kg/m/L',tipo:'number',padrao:'1,2 a 3,0 kg/m/L (unidade pendente de validação)'},
-   {chave:'tonHa',rotulo:'Cana plantada (calculado automaticamente)',unidade:'t/ha',tipo:'number',calculado:true,padrao:'Peso (kg/m/L) × 8.000 ÷ 1.000 • 10 a 25 t/ha'},
-   {chave:'observacoes',rotulo:'Observações',tipo:'textarea'}],
+   {chave:'tonHa',rotulo:'Cana plantada (calculado automaticamente)',unidade:'t/ha',tipo:'number',calculado:true,padrao:'Peso (kg/m/L) × 8.000 ÷ 1.000 • 10 a 25 t/ha'}],
   colunas:[
    {rotulo:'Total gemas/m (calc.)',valor:function(a){var t=C.totalGemasDistribuicao(a);
      return t===null?'—':esc(String(t).replace('.',','));}},
@@ -530,8 +560,7 @@ var MODULOS_UI={
    {rotulo:'Inviáveis/m',valor:function(a){return celulaValor(a.inviaveisMetro);}},
    {rotulo:'Peso (kg/m/L)',valor:function(a){return celulaValor(a.pesoKgMetro);}},
    {rotulo:'Cana (t/ha) (calc.)',valor:function(a){var t=C.canaTonHaDistribuicao(a);
-     return t===null?'—':esc(fmt(t,1));}},
-   {rotulo:'Observações',valor:function(a){return celulaValor(a.observacoes);}}]}
+     return t===null?'—':esc(fmt(t,1));}}]}
 };
 var MODULO_POR_TELA={'2':'muda','3':'sulcacao','4':'tolete','5':'distribuicao'};
 function listaDoModulo(i,modulo){ return i[C.MODULOS_AMOSTRAS[modulo].lista]; }
@@ -1234,8 +1263,7 @@ function montarRelatorio(i){
     '- Local: <strong>'+val([id.setor,id.lote].filter(Boolean).join(' / '))+'</strong>',
     '- Cana Soca: <strong>'+val(id.canaSoca)+'</strong> &nbsp;&nbsp; - Variedade: <strong>'+val(id.variedade)+'</strong>',
     '- Idade (m): <strong>'+val(id.idadeMeses)+'</strong> &nbsp;&nbsp; - Colheita no Talhão: <strong>'+val(id.colheitaTalhao)+'</strong>',
-    '- Distância (km): <strong>'+val(id.distanciaKm)+'</strong> &nbsp;&nbsp; - Porte da Cana (m): <strong>'+val(id.porteM)+'</strong>',
-    '- Observação: <strong>'+val(id.observacoes)+'</strong>'];
+    '- Distância (km): <strong>'+val(id.distanciaKm)+'</strong> &nbsp;&nbsp; - Porte da Cana (m): <strong>'+val(id.porteM)+'</strong>'];
   var resultados=rel.modulos.map(function(m,mi){
     var detalhes=(mi===0?detalhesMuda:[]);
     var totalLinhas=m.itens.length+detalhes.length;

@@ -54,6 +54,10 @@
   var MAX_AMOSTRAS_MUDA = 50;
   // Sem 'viaveis': campo "Gemas viaveis" removido do Modulo 02 a pedido.
   // Valores antigos ja salvos nao sao apagados nem exibidos/usados (ver migracao).
+  // 'observacoes' segue nos campos dos modulos so para preservar valores
+  // antigos ja salvos no armazenamento/migracao: o campo Observacoes foi
+  // excluido de todas as telas (identificacao e amostras) e do relatorio
+  // a pedido em 30/12/2026, sem apagar o que ja estava guardado.
   var CAMPOS_MUDA = ['altura', 'diametro', 'totalGemas', 'brocadas', 'intumescidas', 'observacoes'];
   function amostraMudaVazia(codigo, id) {
     var a = { id: id || '', codigo: codigo || '' };

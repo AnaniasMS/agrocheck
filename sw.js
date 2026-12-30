@@ -1,4 +1,4 @@
-const CACHE = 'agrocheck-v20';
+const CACHE = 'agrocheck-v21';
 const ARQUIVOS = ['./', './index.html', './agrocheck-core.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './logo-agrosm.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
